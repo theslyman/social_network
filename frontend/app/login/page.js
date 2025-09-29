@@ -1,17 +1,21 @@
+import styles from "./styles.module.css";
+
 export default function LoginPage() {
   return (
-    <main>
-      <h1>Login</h1>
-      <form>
-        <div>
+    <main className={styles.wrapper}>
+      <h1 className={styles.heading}>Login</h1>
+      <form className={styles.form}>
+        <div className={styles.field}>
           <label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" required />
         </div>
-        <div>
-          <label htmlFor="password" name="password" type="password" required>Password</label>
-          <input id="password" name="password" type="password" required/>
+        <div className={styles.field}>
+          <label htmlFor="password">Password</label>
+          <input id="password" name="password" type="password" required />
         </div>
-        <button type="submit">Sign in</button>
+        <button className={styles.button} type="submit">
+          Sign in
+        </button>
       </form>
     </main>
   );
