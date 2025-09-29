@@ -73,3 +73,24 @@
   transform: translateY(0);
   box-shadow: none;
 }
+
+.status {
+    margin-top: 0.25rem;
+    color: #f87171;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.statusError {
+    margin-top: 0.25rem;
+    color: #f87171;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.statusInfo {
+    margin-top: 0.25rem;
+    color: #38bdf8;
+    font-size: 0.9rem;
+    text-align: center;
+}

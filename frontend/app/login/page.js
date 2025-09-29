@@ -1,18 +1,61 @@
+"use client"; // mark run on the client
+import { useState } from "react"; //capture form values
 import styles from "./styles.module.css";
 
 export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [status, setStatus] = useState({ message: "", isError: false });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    if (password.trim().length < 8) {
+      setStatus({
+        message: "Password must be atleast 8 characters.",
+        isError: true,
+      });
+      return;
+    }
+
+    console.log({ email, password });
+    setStatus({
+      message: "Attempting to sign you in...",
+      isError: false,
+    });
+  }
+
   return (
     <main className={styles.wrapper}>
       <h1 className={styles.heading}>Login</h1>
-      <form className={styles.form}>
+      <form className={styles.form} onSubmit={handleSubmit}>
         <div className={styles.field}>
           <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" required />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
         </div>
         <div className={styles.field}>
           <label htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" required />
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
         </div>
+        {status.message && (
+          <p className={status.isError ? styles.statusError : styles.statusInfo}>
+            {status.message}
+          </p>
+        )}
         <button className={styles.button} type="submit">
           Sign in
         </button>
