@@ -16,7 +16,13 @@ cmd /c "npx create-next-app@latest . --javascript --app --no-tailwind --use-npm 
 Finally cmd /c "npx create-next-app@latest . --javascript --app --no-tailwind --use-npm --eslint --no-src-dir --no-turbopack --import-alias @/*" which completed and generated the Next.js project in frontend/.
 
 
+
 to run dev in windows to get live update
 
 cmd /c "npm run dev"
 I tried running npm run dev directly in PowerShell, but PowerShell blocked it (npm.ps1 cannot be loaded because running scripts is disabled).
+
+
+## WORK LOG - Abdulla ## 
+
+2025-09-30 - Today I created the Next.js login page route, added scoped styles, hooked up controlled inputs with state, and added simple client-side validation plus status messaging.
