@@ -1,11 +1,13 @@
 "use client"; // mark run on the client
 import { useState } from "react"; //capture form values
 import styles from "./styles.module.css";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState({ message: "", isError: false });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -18,12 +20,18 @@ export default function LoginPage() {
       return;
     }
 
+    setIsSubmitting(true);
+
     console.log({ email, password });
     setStatus({
       message: "Attempting to sign you in...",
       isError: false,
     });
+
+    setIsSubmitting(false);
   }
+
+  
 
   return (
     <main className={styles.wrapper}>
@@ -56,9 +64,12 @@ export default function LoginPage() {
             {status.message}
           </p>
         )}
-        <button className={styles.button} type="submit">
-          Sign in
+        <button className={styles.button} type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Signing in..." : "Sign in"}
         </button>
+        <p className={styles.helperText}>
+          Dont have an account? <Link href="/register">Create one</Link>
+        </p>
       </form>
     </main>
   );
