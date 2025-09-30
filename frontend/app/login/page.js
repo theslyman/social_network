@@ -45,7 +45,7 @@ export default function LoginPage() {
             type="email"
             required
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => setEmail(event.target.value)} placeholder="JohnDoe@mail.com"
           />
         </div>
         <div className={styles.field}>
