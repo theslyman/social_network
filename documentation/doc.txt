@@ -26,3 +26,4 @@ I tried running npm run dev directly in PowerShell, but PowerShell blocked it (n
 ## WORK LOG - Abdulla ## 
 
 2025-09-30 - Today I created the Next.js login page route, added scoped styles, hooked up controlled inputs with state, and added simple client-side validation plus status messaging.
+2025-10-01 - Finished the registration form, mirrored styling, wired controlled inputs, added validation/status messages, and a submitting state placeholder.
