@@ -15,8 +15,7 @@ const placeholderPosts = [
     author: "Study Group",
     audience: "Group",
     time: "Yesterday",
-    body:
-      "Group posts will land here too. We can surface attachments, polls, or event reminders depending on the post type.",
+    body: "we can have group posts be here as well, we can handle them differently to distinguish normal and group posts."
   },
 ];
 
@@ -29,8 +28,8 @@ const suggestedPeople = [
 
 
 const followRequests = [
-  { id: 1, name: "Lina Marques", mutuals: 2 },
-  { id: 2, name: "James Lee", mutuals: 0 },
+  { id: 1, name: "Abdulla Aljar", mutuals: 2 },
+  { id: 2, name: "Mohamed Omran", mutuals: 0 },
 ];
 
 
@@ -44,7 +43,7 @@ export default function Home() {
             <p>Stories, photos, and GIFs will appear in your followers' feeds.</p>
           </div>
           <textarea
-            placeholder="What's on your mind? (Composer will connect to the backend soon.)"
+            placeholder="What's on your mind?"
             disabled
           />
           <div className={styles.composerFooter}>
@@ -91,7 +90,7 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <small>Manage approvals inside notifications and can view the page</small>
+          <small>dev note: manage approvals inside notifications and can view the page</small>
         </section>
 
                 <section className={styles.widget}>
@@ -104,7 +103,7 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <small>we can do top 3 most recent registered users</small>
+          <small>dev note: we can do top 3 most recent registered users</small>
         </section>
 
         
