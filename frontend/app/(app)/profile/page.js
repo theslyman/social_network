@@ -42,6 +42,7 @@ export default function ProfilePage() {
       <aside className={styles.sidebar}>
         <section className={styles.card}>
           <div className={styles.profileHeader}>
+            {/* logic to get the initials from name */}
             <div className={styles.avatarPlaceholder}>JD</div>
             <div className={styles.profileHeaderContent}>
               <h1>Jane Doe</h1>
