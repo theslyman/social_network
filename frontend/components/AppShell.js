@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import styles from "./AppShell.module.css";
 
 const navItems = [
-  { label: "Feed", href: "/feed" },
-  { label: "Profile", href: "/profile" },
+  { label: "Home", href: "/" },
+  { label: "My Profile", href: "/profile" },
   { label: "Groups", href: "/groups" },
   { label: "Notifications", href: "/notifications" },
   { label: "Chats", href: "/chats" },
@@ -19,7 +19,9 @@ export default function AppShell({ children }) {
     <div className={styles.appWrapper}>
       <header className={styles.header}>
         <div className={styles.brand}>Social Network</div>
-        <div className={styles.userPlaceholder}>You (placeholder)</div>
+        <Link href="/login" className={styles.logoutButton}>
+          Log out
+        </Link>
       </header>
 
       <div className={styles.body}>

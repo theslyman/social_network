@@ -18,10 +18,10 @@
   letter-spacing: 0.04em;
 }
 
-.userPlaceholder {
+/* .userPlaceholder {
   font-size: 0.9rem;
   color: #cbd5f5;
-}
+} */
 
 .content {
   padding: 2rem;
@@ -69,3 +69,25 @@ transition: background 0.15s ease, color 0.15s ease;
 background: #1d1d23;
 color: #ffffff;
 }
+
+.logoutButton {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+
+.logoutButton:hover {
+  background: #dc2626;
+}
+
+.activeNavLink {
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  color: #fff;
+  font-weight: 600;
+}
+
