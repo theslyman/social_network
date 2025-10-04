@@ -2,3 +2,4 @@
 2025-10-01 - Finished the registration form, mirrored styling, wired controlled inputs, added validation/status messages, and a submitting state placeholder.
 2025-10-03 - set up reusable client side AppShell component , wrapped app with header and sidebar, wired navigation to actual routes, highlight active opage in sidebar.
 2025-10-04 - Added AppShell layout with sidebar nav, renamed links, isolated auth layout, and scaffolded the home feed placeholder with composer, posts, and sidebar widgets.
+2025-10-04 - Scaffolded profile page layout with placeholders for privacy toggle, about info, activity history, and user posts; refined styling and layout balance.

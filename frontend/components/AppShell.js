@@ -28,7 +28,10 @@ export default function AppShell({ children }) {
         <nav className={styles.sidebar}>
           <ul>
             {navItems.map((item) => {
-              const isActive = pathname.startsWith(item.href);
+              const isActive =
+                item.href ==="/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
               return (
                 <li key={item.href}>
                   <Link
