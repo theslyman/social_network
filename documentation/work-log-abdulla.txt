@@ -4,3 +4,4 @@
 2025-10-04 - Added AppShell layout with sidebar nav, renamed links, isolated auth layout, and scaffolded the home feed placeholder with composer, posts, and sidebar widgets.
 2025-10-04 - Scaffolded profile page layout with placeholders for privacy toggle, about info, activity history, and user posts; refined styling and layout balance.
 2025-10-04 - planned groups section and added sidebar nav route placeholders.
+2025-10-06 - Scaffolded notifications and chats pages with structured placeholders across required sections, ready for backend integration.
