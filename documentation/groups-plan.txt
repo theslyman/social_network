@@ -4,3 +4,4 @@ groups in explore have a request to join, and groupsclicked and
 joined can be opened to feature usage as its intended, and also a 
 create group button should be there to create a group of which you 
 can add people if you are the admin
+need to be able to create events as well 

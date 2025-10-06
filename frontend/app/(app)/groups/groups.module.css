@@ -1,0 +1,154 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2rem;
+}
+
+.mainColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: #11121a;
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  padding: 1.5rem;
+}
+
+.headerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.headerActions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.buttonPrimary,
+.buttonGhost {
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.buttonPrimary {
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  color: #fff;
+}
+
+.buttonGhost {
+  background: transparent;
+  color: #cbd5f5;
+  border: 1px solid #2a3248;
+}
+
+.searchInput {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #2f3145;
+  background: #0f1017;
+  color: #f8fafc;
+  padding: 0.75rem;
+}
+
+.filterTabs {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.filterButton {
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid #2a3248;
+  background: transparent;
+  color: #cbd5f5;
+  cursor: pointer;
+}
+
+.filterButtonActive {
+  border-color: transparent;
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  color: #fff;
+}
+
+.groupGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.groupCard,
+.widget {
+  background: #11121a;
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.groupCard header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.groupStats {
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+
+.widget h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.widgetList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.widgetItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.widgetItem span {
+  display: block;
+  color: #cbd5f5;
+}
+
+.widgetItem small {
+  color: #94a3b8;
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    order: -1;
+  }
+}
