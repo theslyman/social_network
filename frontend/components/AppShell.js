@@ -18,7 +18,7 @@ export default function AppShell({ children }) {
   return (
     <div className={styles.appWrapper}>
       <header className={styles.header}>
-        <div className={styles.brand}>Social Network</div>
+        <div className={styles.brand}>Social Network (WIP)</div>
         <Link href="/login" className={styles.logoutButton}>
           Log out
         </Link>
