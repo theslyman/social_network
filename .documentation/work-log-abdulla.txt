@@ -5,3 +5,4 @@
 2025-10-04 - Scaffolded profile page layout with placeholders for privacy toggle, about info, activity history, and user posts; refined styling and layout balance.
 2025-10-04 - planned groups section and added sidebar nav route placeholders.
 2025-10-06 - Scaffolded notifications and chats pages with structured placeholders across required sections, ready for backend integration.
+2025-10-08 - Initialized Go backend module, structured folders, added SQLite helper + migration runner, created users migration, and verified DB creation.
