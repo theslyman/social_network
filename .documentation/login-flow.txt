@@ -1,0 +1,37 @@
+Login Flow Outline
+==================
+
+1. Client submits login form:
+   - Method: POST `/api/login`
+   - Body: JSON with `email` and `password`
+   - Frontend will ensure the inputs are trimmed before sending.
+
+2. Handler performs basic validation:
+   - Normalize email (trim + lowercase) and make sure both fields are non-empty.
+   - Return `400 Bad Request` if validation fails.
+
+3. Lookup user record:
+   - Use `UserStore.FindByEmail(ctx, email)`.
+   - If no record is found, respond with `401 Unauthorized` plus a generic error message.
+
+4. Verify password:
+   - Compare the stored `password_hash` using `bcrypt.CompareHashAndPassword`.
+   - On mismatch, respond with `401 Unauthorized`.
+
+5. Create session entry:
+   - Generate a secure random session ID (UUID or crypto random bytes).
+   - Store session data (at minimum `user_id` + timestamps) in the session store.
+   - For the first pass we can keep it in memory; later we can back it with SQLite.
+
+6. Set session cookie:
+   - Cookie name: `session_id` (final name can change later).
+   - Mark it `HttpOnly`, `Secure` (when we run over HTTPS), and set a reasonable expiry (e.g., 24h).
+   - Attach the cookie to the response so the browser keeps the user logged in.
+
+7. Send success response:
+   - Status: `200 OK`.
+   - Body: basic user profile info to hydrate the frontend (id, name, privacy flag, etc.).
+   - Future enhancement: include session expiry or roles if needed.
+
+8. Logout / session invalidation (for later):
+   - Provide a `/api/logout` route that deletes the stored session and clears the cookie.
