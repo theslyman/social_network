@@ -1,122 +1,241 @@
 package handlers
 
 import (
-    "database/sql"
-    "encoding/json"
-    "net/http"
-    "strings"
+	"crypto/rand"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
 
-    "golang.org/x/crypto/bcrypt"
+	"golang.org/x/crypto/bcrypt"
 
-    "social-network/backend/internal/db"
-    "social-network/backend/internal/models"
+	"social-network/backend/internal/db"
+	"social-network/backend/internal/models"
 )
 
-type AuthHandler struct {
-    Users *db.UserStore
+type SessionStore struct {
+	mu   sync.Mutex
+	data map[string]int64
 }
 
-func NewAuthHandler(users *db.UserStore) *AuthHandler {
-    return &AuthHandler{Users: users}
+func NewSessionStore() *SessionStore {
+	return &SessionStore{
+		data: make(map[string]int64),
+	}
+}
+
+func (s *SessionStore) Set(id string, userID int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.data[id] = userID
+}
+
+func generateSessionID() (string, error) {
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(buf), nil
+}
+
+type AuthHandler struct {
+	Users    *db.UserStore
+	Sessions *SessionStore
+}
+
+func NewAuthHandler(users *db.UserStore, sessions *SessionStore) *AuthHandler {
+	return &AuthHandler{
+		Users:    users,
+		Sessions: sessions,
+	}
+}
+
+type LoginRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
 type RegisterRequest struct {
-    Email         string  `json:"email"`
-    Password      string  `json:"password"`
-    FirstName     string  `json:"firstName"`
-    LastName      string  `json:"lastName"`
-    Nickname      *string `json:"nickname"`
-    About         *string `json:"about"`
-    AvatarURL     *string `json:"avatarUrl"`
-    DateOfBirth   string  `json:"dateOfBirth"`
-    ProfilePublic bool    `json:"profilePublic"`
+	Email         string  `json:"email"`
+	Password      string  `json:"password"`
+	FirstName     string  `json:"firstName"`
+	LastName      string  `json:"lastName"`
+	Nickname      *string `json:"nickname"`
+	About         *string `json:"about"`
+	AvatarURL     *string `json:"avatarUrl"`
+	DateOfBirth   string  `json:"dateOfBirth"`
+	ProfilePublic bool    `json:"profilePublic"`
 }
 
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
-    if r.Method != http.MethodPost {
-        http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-        return
-    }
+	//check http method
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
-    var req RegisterRequest
-    if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-        http.Error(w, "invalid body", http.StatusBadRequest)
-        return
-    }
+	//decode json into struct
+	var req RegisterRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "invalid body", http.StatusBadRequest)
+		return
+	}
 
-    email := strings.TrimSpace(strings.ToLower(req.Email))
-    if email == "" || req.Password == "" || strings.TrimSpace(req.FirstName) == "" || strings.TrimSpace(req.LastName) == "" || strings.TrimSpace(req.DateOfBirth) == "" {
-        http.Error(w, "missing required fields", http.StatusBadRequest)
-        return
-    }
+	//validates fields
+	email := strings.TrimSpace(strings.ToLower(req.Email))
+	if email == "" || req.Password == "" || strings.TrimSpace(req.FirstName) == "" || strings.TrimSpace(req.LastName) == "" || strings.TrimSpace(req.DateOfBirth) == "" {
+		http.Error(w, "missing required fields", http.StatusBadRequest)
+		return
+	}
 
-    if len(req.Password) < 8 {
-        http.Error(w, "password too short", http.StatusBadRequest)
-        return
-    }
+	if len(req.Password) < 8 {
+		http.Error(w, "password too short", http.StatusBadRequest)
+		return
+	}
 
-    ctx := r.Context()
+	ctx := r.Context()
 
-    if _, err := h.Users.FindByEmail(ctx, email); err == nil {
-        http.Error(w, "email already registered", http.StatusConflict)
-        return
-    } else if err != sql.ErrNoRows {
-        http.Error(w, "server error", http.StatusInternalServerError)
-        return
-    }
+	//queries the database
+	if _, err := h.Users.FindByEmail(ctx, email); err == nil {
+		http.Error(w, "email already registered", http.StatusConflict)
+		return
+	} else if err != sql.ErrNoRows {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
 
-    hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
-    if err != nil {
-        http.Error(w, "server error", http.StatusInternalServerError)
-        return
-    }
+	//hashes password
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
 
-    privacy := "private"
-    if req.ProfilePublic {
-        privacy = "public"
-    }
+	privacy := "private"
+	if req.ProfilePublic {
+		privacy = "public"
+	}
 
-    user := &models.User{
-        Email:          email,
-        PasswordHash:   string(hash),
-        FirstName:      strings.TrimSpace(req.FirstName),
-        LastName:       strings.TrimSpace(req.LastName),
-        Nickname:       cleanStringPtr(req.Nickname),
-        About:          cleanStringPtr(req.About),
-        AvatarURL:      cleanStringPtr(req.AvatarURL),
-        DateOfBirth:    strings.TrimSpace(req.DateOfBirth),
-        ProfilePrivacy: privacy,
-    }
+	//builds models.User
+	user := &models.User{
+		Email:          email,
+		PasswordHash:   string(hash),
+		FirstName:      strings.TrimSpace(req.FirstName),
+		LastName:       strings.TrimSpace(req.LastName),
+		Nickname:       cleanStringPtr(req.Nickname),
+		About:          cleanStringPtr(req.About),
+		AvatarURL:      cleanStringPtr(req.AvatarURL),
+		DateOfBirth:    strings.TrimSpace(req.DateOfBirth),
+		ProfilePrivacy: privacy,
+	}
 
-    if err := h.Users.Create(ctx, user); err != nil {
-        http.Error(w, "server error", http.StatusInternalServerError)
-        return
-    }
+	if err := h.Users.Create(ctx, user); err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
 
-    w.Header().Set("Content-Type", "application/json")
-    w.WriteHeader(http.StatusCreated)
-    json.NewEncoder(w).Encode(map[string]interface{}{
-        "id":             user.ID,
-        "email":          user.Email,
-        "firstName":      user.FirstName,
-        "lastName":       user.LastName,
-        "nickname":       user.Nickname,
-        "about":          user.About,
-        "avatarUrl":      user.AvatarURL,
-        "dateOfBirth":    user.DateOfBirth,
-        "profilePrivacy": user.ProfilePrivacy,
-        "createdAt":      user.CreatedAt,
-        "updatedAt":      user.UpdatedAt,
-    })
+	//returns json
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"id":             user.ID,
+		"email":          user.Email,
+		"firstName":      user.FirstName,
+		"lastName":       user.LastName,
+		"nickname":       user.Nickname,
+		"about":          user.About,
+		"avatarUrl":      user.AvatarURL,
+		"dateOfBirth":    user.DateOfBirth,
+		"profilePrivacy": user.ProfilePrivacy,
+		"createdAt":      user.CreatedAt,
+		"updatedAt":      user.UpdatedAt,
+	})
 }
 
 func cleanStringPtr(src *string) *string {
-    if src == nil {
-        return nil
-    }
-    trimmed := strings.TrimSpace(*src)
-    if trimmed == "" {
-        return nil
-    }
-    return &trimmed
+	if src == nil {
+		return nil
+	}
+	trimmed := strings.TrimSpace(*src)
+	if trimmed == "" {
+		return nil
+	}
+	return &trimmed
+}
+
+func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
+
+	// reject non post requests
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	//json decoding block, reject bad josn
+	var req LoginRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "invalid body", http.StatusBadRequest)
+		return
+	}
+
+	//validate inputs
+	email := strings.TrimSpace(strings.ToLower(req.Email))
+	password := strings.TrimSpace(req.Password)
+	if email == "" || password == "" {
+		http.Error(w, "null creds", http.StatusBadRequest)
+		return
+	}
+
+	//fetch user by email
+
+	ctx := r.Context()
+
+	user, err := h.Users.FindByEmail(ctx, email)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			http.Error(w, "missing creds", http.StatusUnauthorized)
+			return
+		}
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	// add the bcrypt password check = request mathcin stored hash
+
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
+		http.Error(w, "password mismatch", http.StatusUnauthorized)
+		return
+	}
+
+	//mint session id , save it and send the cookie
+
+	sessionID, err := generateSessionID()
+	if err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	h.Sessions.Set(sessionID, user.ID)
+
+	//setcookie last 24 hours
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_id",
+		Value:    sessionID,
+		Path:     "/",
+		HttpOnly: true,
+		Expires:  time.Now().Add(24 * time.Hour),
+	})
+
+	//the final response if success
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"id":             user.ID,
+		"email":          user.Email,
+		"firstName":      user.FirstName,
+		"lastName":       user.LastName,
+		"profilePrivacy": user.ProfilePrivacy,
+	})
 }
