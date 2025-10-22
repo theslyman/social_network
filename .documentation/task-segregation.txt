@@ -1,3 +1,7 @@
+deadline: next sunday 26/10/2025
+backend shoudl be ready.
+
+
 Abdulla
 
 - User / login/ auth 
