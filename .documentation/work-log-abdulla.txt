@@ -7,3 +7,4 @@
 2025-10-06 - Scaffolded notifications and chats pages with structured placeholders across required sections, ready for backend integration.
 2025-10-08 - Initialized Go backend module, structured folders, added SQLite helper + migration runner, created users migration, and verified DB creation.
 2025-10-13 - Added user model and repository, implemented registration handler with bcrypt hashing and optional fields, wired /api/register route, and documented backend overview plus curl usage.
+2025-10-18 - Added in-memory session store, updated login handler to create session IDs and set secure cookies, and wired the server bootstrap to share the session store.

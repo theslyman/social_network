@@ -1,20 +1,20 @@
 Login Flow Outline
 ==================
 
-1. Client submits login form:
+1. Client submits login form: 
    - Method: POST `/api/login`
    - Body: JSON with `email` and `password`
    - Frontend will ensure the inputs are trimmed before sending.
 
-2. Handler performs basic validation:
+2. Handler performs basic validation: (done)
    - Normalize email (trim + lowercase) and make sure both fields are non-empty.
    - Return `400 Bad Request` if validation fails.
 
-3. Lookup user record:
+3. Lookup user record: (done)
    - Use `UserStore.FindByEmail(ctx, email)`.
    - If no record is found, respond with `401 Unauthorized` plus a generic error message.
 
-4. Verify password:
+4. Verify password: (done)
    - Compare the stored `password_hash` using `bcrypt.CompareHashAndPassword`.
    - On mismatch, respond with `401 Unauthorized`.
 

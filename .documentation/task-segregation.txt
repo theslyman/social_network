@@ -1,0 +1,23 @@
+Abdulla
+
+- User / login/ auth 
+- direct messsages chat functionality
+
+
+
+Hassan 
+
+- Post and associated structures
+
+Ahmed
+
+- Groups functionality
+    - event handling
+    - chat functionality
+    - database migration
+
+
+khadija
+- followers
+- notifications
+
