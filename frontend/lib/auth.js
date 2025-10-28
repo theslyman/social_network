@@ -58,3 +58,19 @@ export async function registerUser(payload) {
 
   return response.json();
 }
+
+export async function logoutUser() {
+  const response = await fetch("http://localhost:8080/api/logout", {
+    method: "POST",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    const bodyText = await response.text().catch(() => "");
+    let message = "Logout failed";
+    if (bodyText) {
+      message = bodyText;
+    }
+    throw new Error(message);
+  }
+}

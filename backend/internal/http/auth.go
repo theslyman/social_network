@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"sync"
@@ -286,6 +287,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.Sessions.Set(sessionID, user.ID)
+	log.Printf("session created for user %d (%s)", user.ID, sessionID)
 
 	//setcookie last 24 hours
 	http.SetCookie(w, &http.Cookie{
@@ -325,6 +327,12 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, "no active session", http.StatusUnauthorized)
 		return
+	}
+
+	if userID, ok := h.Sessions.Get(cookie.Value); ok {
+		log.Printf("session removed for user %d (%s)", userID, cookie.Value)
+	} else {
+		log.Printf("session removed for unknown session (%s)", cookie.Value)
 	}
 
 	h.Sessions.Delete(cookie.Value)
