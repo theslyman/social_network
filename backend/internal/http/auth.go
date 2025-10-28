@@ -33,6 +33,12 @@ func (s *SessionStore) Set(id string, userID int64) {
 	s.data[id] = userID
 }
 
+func(s *SessionStore) Delete(id string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.data, id)
+}
+
 func generateSessionID() (string, error) {
 	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {
@@ -238,4 +244,32 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		"lastName":       user.LastName,
 		"profilePrivacy": user.ProfilePrivacy,
 	})
+}
+
+
+func (h* AuthHandler) Logout(w http.ResponseWriter, r *http.request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return 
+	}
+
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		http.Error(w, "no active session", http.StatusUnauthorized)
+		return
+	}
+
+	h.Sessions.Delete(cookie.Value)
+
+	http.SetCookie(w, &http.Cookie{
+		Name:       "session_id",
+		Value:		"",
+		Path: 		"/",
+		Expires:	time.Unix(0,0),
+		MaxAge:		-1,
+		HttpOnly:   true.
+
+	})
+
+	w.WriteHeader(http.StatusNoContent)
 }

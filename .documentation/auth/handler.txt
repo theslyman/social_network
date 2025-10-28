@@ -12,3 +12,6 @@ main.go, file creates database connection, builds helper that talks to the users
 then connects URLs /api/... to teh functions that handle them
 
 inside auth.go, the register an dlohin handlers live there, that recieves request and retrun resposne
+
+
+Postman: the base URL (http://localhost:8080 if you run the Go server locally) and the two endpoints (POST /api/register, POST /api/login). Having that written beside you avoids guessing once Postman is open.

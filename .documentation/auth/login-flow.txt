@@ -33,5 +33,5 @@ Login Flow Outline
    - Body: basic user profile info to hydrate the frontend (id, name, privacy flag, etc.).
    - Future enhancement: include session expiry or roles if needed.
 
-8. Logout / session invalidation (for later):
+8. Logout / session invalidation (next to be ADDED):
    - Provide a `/api/logout` route that deletes the stored session and clears the cookie.
