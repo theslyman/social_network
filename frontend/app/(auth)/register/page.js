@@ -2,7 +2,9 @@
 
 import styles from "./styles.module.css";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { registerUser } from "@/lib/auth";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -18,6 +20,7 @@ export default function RegisterPage() {
 
   const [status, setStatus] = useState({ message: "", isError: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -27,7 +30,7 @@ export default function RegisterPage() {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setStatus({ message: "", isError: false });
 
@@ -39,17 +42,88 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!formData.dob) {
+      setStatus({
+        message: "Date of birth is required.",
+        isError: true,
+      });
+      return;
+    }
+
+    const birthDate = new Date(formData.dob);
+    if (Number.isNaN(birthDate.getTime())) {
+      setStatus({
+        message: "Please provide a valid date of birth.",
+        isError: true,
+      });
+      return;
+    }
+
+    const now = new Date();
+    if (birthDate > now) {
+      setStatus({
+        message: "Date of birth cannot be in the future.",
+        isError: true,
+      });
+      return;
+    }
+
+    const MIN_AGE = 13;
+    const minBirthDate = new Date(now);
+    minBirthDate.setFullYear(minBirthDate.getFullYear() - MIN_AGE);
+    if (birthDate > minBirthDate) {
+      setStatus({
+        message: `You must be at least ${MIN_AGE} years old to create an account.`,
+        isError: true,
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     setStatus({
       message: "Creating your account...",
       isError: false,
     });
-    console.log("Register submit", formData);
 
-    // Right now setIsSubmitting(true) and setIsSubmitting(false) run back-to-back
-    // in the real flow we’d keep it true while waiting for the backend response, then flip it to false when the API call returns
-    setIsSubmitting(false);
+    const payload = {
+      firstName: formData.firstName.trim(),
+      lastName: formData.lastName.trim(),
+      email: formData.email.trim().toLowerCase(),
+      password: formData.password.trim(),
+      dateOfBirth: formData.dob,
+      profilePublic: true,
+    };
+
+    const avatar = formData.avatar.trim();
+    const nickname = formData.nickname.trim();
+    const about = formData.about.trim();
+
+    if (avatar) {
+      payload.avatarUrl = avatar;
+    }
+    if (nickname) {
+      payload.nickname = nickname;
+    }
+    if (about) {
+      payload.about = about;
+    }
+
+    try {
+      await registerUser(payload);
+      setStatus({
+        message: "Account created! Redirecting to login...",
+        isError: false,
+      });
+      router.push("/login");
+    } catch (error) {
+      setStatus({
+        message: error.message || "Registration failed",
+        isError: true,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -149,13 +223,19 @@ export default function RegisterPage() {
         </div>
 
         {status.message && (
-          <p className={status.isError ? styles.statusError : styles.statusInfo}>
+          <p
+            className={status.isError ? styles.statusError : styles.statusInfo}
+          >
             {status.message}
           </p>
         )}
 
         <div className={styles.buttonRow}>
-          <button className={styles.button} type="submit" disabled={isSubmitting}>
+          <button
+            className={styles.button}
+            type="submit"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Creating account..." : "Sign up"}
           </button>
         </div>

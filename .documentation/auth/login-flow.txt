@@ -65,6 +65,7 @@ Content-Type: application/json
   "password": "Password123"
 }
 ```
+- Backend validation rejects future dates or users younger than 13 years old, so the frontend reflects those errors to the user.
 
 **Logout** (no body required; must include cookie from previous login)
 ```

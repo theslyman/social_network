@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 	"sync"
@@ -122,13 +123,36 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 	//validates fields
 	email := strings.TrimSpace(strings.ToLower(req.Email))
-	if email == "" || req.Password == "" || strings.TrimSpace(req.FirstName) == "" || strings.TrimSpace(req.LastName) == "" || strings.TrimSpace(req.DateOfBirth) == "" {
+	firstName := strings.TrimSpace(req.FirstName)
+	lastName := strings.TrimSpace(req.LastName)
+	dobInput := strings.TrimSpace(req.DateOfBirth)
+
+	if email == "" || req.Password == "" || firstName == "" || lastName == "" || dobInput == "" {
 		http.Error(w, "missing required fields", http.StatusBadRequest)
 		return
 	}
 
 	if len(req.Password) < 8 {
 		http.Error(w, "password too short", http.StatusBadRequest)
+		return
+	}
+
+	dob, err := time.Parse("2006-01-02", dobInput)
+	if err != nil {
+		http.Error(w, "invalid date of birth", http.StatusBadRequest)
+		return
+	}
+
+	now := time.Now().UTC()
+	if dob.After(now) {
+		http.Error(w, "date of birth cannot be in the future", http.StatusBadRequest)
+		return
+	}
+
+	const minAge = 13
+	minBirthdate := now.AddDate(-minAge, 0, 0)
+	if dob.After(minBirthdate) {
+		http.Error(w, fmt.Sprintf("must be at least %d years old to register", minAge), http.StatusBadRequest)
 		return
 	}
 
@@ -159,12 +183,12 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	user := &models.User{
 		Email:          email,
 		PasswordHash:   string(hash),
-		FirstName:      strings.TrimSpace(req.FirstName),
-		LastName:       strings.TrimSpace(req.LastName),
+		FirstName:      firstName,
+		LastName:       lastName,
 		Nickname:       cleanStringPtr(req.Nickname),
 		About:          cleanStringPtr(req.About),
 		AvatarURL:      cleanStringPtr(req.AvatarURL),
-		DateOfBirth:    strings.TrimSpace(req.DateOfBirth),
+		DateOfBirth:    dob.Format("2006-01-02"),
 		ProfilePrivacy: privacy,
 	}
 
