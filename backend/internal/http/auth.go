@@ -54,6 +54,21 @@ func generateSessionID() (string, error) {
 	return hex.EncodeToString(buf), nil
 }
 
+//sets headers
+func enableCORS(w http.ResponseWriter, r *http.Request) bool {
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+	w.Header().Set("Access-Control-Allow-Credentials", "true")
+
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusNoContent)
+		return true
+	}
+
+	return false
+}
+
 type AuthHandler struct {
 	Users    *db.UserStore
 	Sessions *SessionStore
@@ -84,9 +99,17 @@ type RegisterRequest struct {
 }
 
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
+	if enableCORS(w, r) {
+		return
+	}
+
 	//check http method
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if enableCORS(w, r) {
 		return
 	}
 
@@ -180,10 +203,17 @@ func cleanStringPtr(src *string) *string {
 }
 
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
+	if enableCORS(w, r) {
+		return
+	}
 
 	// reject non post requests
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if enableCORS(w, r) {
 		return
 	}
 
@@ -254,8 +284,16 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
+	if enableCORS(w, r) {
+		return
+	}
+
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if enableCORS(w, r) {
 		return
 	}
 
@@ -281,8 +319,17 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 
 //user from db using id we pulled from session, as when we set , we set with user id
 func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
+	if enableCORS(w, r) {
+		return
+	}
+
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	//requests to pick up headers
+	if enableCORS(w, r) {
 		return
 	}
 

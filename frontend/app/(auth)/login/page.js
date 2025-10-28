@@ -30,10 +30,12 @@ export default function LoginPage() {
     });
 
     try {
-      await loginUser({
+      const user = await loginUser({
         email: email.trim(),
         password: password.trim(),
       });
+
+      console.log("Login successful:", user);
 
       setStatus({
         message: "Signed in! Redirect coming soon.",
