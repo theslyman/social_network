@@ -2,6 +2,7 @@
 import { useState } from "react"; //capture form values
 import styles from "./styles.module.css";
 import Link from "next/link";
+import { loginUser } from "@/lib/auth";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -9,7 +10,7 @@ export default function LoginPage() {
   const [status, setStatus] = useState({ message: "", isError: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (password.trim().length < 8) {
@@ -22,16 +23,28 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
 
-    console.log({ email, password });
+    // console.log({ email, password });
     setStatus({
       message: "Attempting to sign you in...",
       isError: false,
     });
 
-    setIsSubmitting(false);
-  }
+    try {
+      await loginUser({
+        email: email.trim(),
+        password: password.trim(),
+      });
 
-  
+      setStatus({
+        message: "Signed in! Redirect coming soon.",
+        isError: false,
+      });
+    } catch (error) {
+      setStatus({ message: error.message || "Login failed", isError: true });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <main className={styles.wrapper}>
@@ -45,7 +58,8 @@ export default function LoginPage() {
             type="email"
             required
             value={email}
-            onChange={(event) => setEmail(event.target.value)} placeholder="JohnDoe@mail.com"
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="JohnDoe@mail.com"
           />
         </div>
         <div className={styles.field}>
@@ -60,7 +74,9 @@ export default function LoginPage() {
           />
         </div>
         {status.message && (
-          <p className={status.isError ? styles.statusError : styles.statusInfo}>
+          <p
+            className={status.isError ? styles.statusError : styles.statusInfo}
+          >
             {status.message}
           </p>
         )}

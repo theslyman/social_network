@@ -33,10 +33,17 @@ func (s *SessionStore) Set(id string, userID int64) {
 	s.data[id] = userID
 }
 
-func(s *SessionStore) Delete(id string) {
+func (s *SessionStore) Delete(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.data, id)
+}
+
+func (s *SessionStore) Get(id string) (int64, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	userID, ok := s.data[id]
+	return userID, ok
 }
 
 func generateSessionID() (string, error) {
@@ -246,11 +253,10 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-
-func (h* AuthHandler) Logout(w http.ResponseWriter, r *http.request) {
+func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		return 
+		return
 	}
 
 	cookie, err := r.Cookie("session_id")
@@ -262,14 +268,61 @@ func (h* AuthHandler) Logout(w http.ResponseWriter, r *http.request) {
 	h.Sessions.Delete(cookie.Value)
 
 	http.SetCookie(w, &http.Cookie{
-		Name:       "session_id",
-		Value:		"",
-		Path: 		"/",
-		Expires:	time.Unix(0,0),
-		MaxAge:		-1,
-		HttpOnly:   true.
-
+		Name:     "session_id",
+		Value:    "",
+		Path:     "/",
+		Expires:  time.Unix(0, 0),
+		MaxAge:   -1,
+		HttpOnly: true,
 	})
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+//user from db using id we pulled from session, as when we set , we set with user id
+func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		http.Error(w, "not authenticated", http.StatusUnauthorized)
+		return
+	}
+
+	userID, ok := h.Sessions.Get(cookie.Value)
+	if !ok {
+		http.Error(w, "not authenticated", http.StatusUnauthorized)
+		return
+	}
+
+	ctx := r.Context()
+
+	user, err := h.Users.FindByID(ctx, userID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			http.Error(w, "not authenticated", http.StatusUnauthorized)
+			return
+		}
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"id":             user.ID,
+		"email":          user.Email,
+		"firstName":      user.FirstName,
+		"lastName":       user.LastName,
+		"nickname":       user.Nickname,
+		"about":          user.About,
+		"avatarUrl":      user.AvatarURL,
+		"dateOfBirth":    user.DateOfBirth,
+		"profilePrivacy": user.ProfilePrivacy,
+		"createdAt":      user.CreatedAt,
+		"updatedAt":      user.UpdatedAt,
+	})
+
 }

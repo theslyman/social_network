@@ -33,5 +33,62 @@ Login Flow Outline
    - Body: basic user profile info to hydrate the frontend (id, name, privacy flag, etc.).
    - Future enhancement: include session expiry or roles if needed.
 
-8. Logout / session invalidation (next to be ADDED):
-   - Provide a `/api/logout` route that deletes the stored session and clears the cookie.
+8. Logout / session invalidation (done)
+   - `/api/logout` deletes the stored session (`SessionStore.Delete`) and clears the browser cookie by setting `Max-Age: -1` / past `Expires`.
+   - Handler returns `204 No Content` so the client just knows the user is signed out.
+
+Sample Requests (for Postman or curl)
+-------------------------------------
+
+**Register**
+```
+POST http://localhost:8080/api/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123",
+  "firstName": "Test",
+  "lastName": "User",
+  "dateOfBirth": "1990-01-01",
+  "profilePublic": true
+}
+```
+
+**Login** (captures `session_id` cookie on success)
+```
+POST http://localhost:8080/api/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123"
+}
+```
+
+**Logout** (no body required; must include cookie from previous login)
+```
+POST http://localhost:8080/api/logout
+Cookie: session_id=<value returned from login>
+```
+
+**Check Current Session (`/api/me`)**
+```
+GET http://localhost:8080/api/me
+Cookie: session_id=<value returned from login>
+
+Response example:
+{
+  "about": null,
+  "avatarUrl": null,
+  "createdAt": "2025-10-22T18:26:59Z",
+  "dateOfBirth": "1990-01-01",
+  "email": "test123@example.com",
+  "firstName": "Test",
+  "id": 3,
+  "lastName": "User",
+  "nickname": null,
+  "profilePrivacy": "public",
+  "updatedAt": "2025-10-22T18:26:59Z"
+}
+```
