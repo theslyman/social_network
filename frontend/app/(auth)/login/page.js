@@ -1,5 +1,6 @@
 "use client"; // mark run on the client
 import { useState } from "react"; //capture form values
+import { useRouter } from "next/navigation";
 import styles from "./styles.module.css";
 import Link from "next/link";
 import { loginUser } from "@/lib/auth";
@@ -9,6 +10,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState({ message: "", isError: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -41,6 +43,8 @@ export default function LoginPage() {
         message: "Signed in! Redirect coming soon.",
         isError: false,
       });
+
+      router.push("/");
     } catch (error) {
       setStatus({ message: error.message || "Login failed", isError: true });
     } finally {
