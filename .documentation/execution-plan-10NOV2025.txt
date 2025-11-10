@@ -1,0 +1,38 @@
+﻿Execution Plan – 10 Nov 2025
+============================
+
+1. Harden Authentication
+   - Persist sessions in the database (or Redis later) instead of the in-memory map so restarts do not log users out.
+   - Add `Secure`, `SameSite=Lax`, and configurable expiry to the `session_id` cookie; centralize CORS/origin handling.
+   - Teach the frontend AppShell to call `/api/me` on mount, redirecting unauthenticated users back to `/login`.
+
+2. Expand Database Schema
+   - Create migrations for followers, posts, comments, post media, groups, group memberships, events, direct messages, group chats, and notifications.
+   - Index read-heavy columns (foreign keys, created_at) and document each migration in `.documentation` to keep the educational trail.
+
+3. Backend Feature Slices
+   - Followers/Profiles: endpoints for follow requests, approvals, follower lists, and profile privacy toggles.
+   - Posts & Comments: CRUD handlers, privacy enforcement, media-upload endpoints (JPEG/PNG/GIF) backed by filesystem storage.
+   - Groups & Events: create/join/leave flows, invitations, event scheduling, RSVP tracking.
+   - Chat: introduce Gorilla WebSocket hubs for 1:1 and group messaging plus persistence of chat history.
+   - Notifications: central service that records follow/group/chat events and exposes unread counts + feeds.
+
+4. Frontend Data Wiring
+   - Replace placeholder lists with real fetch hooks per page (home feed, profile, groups, notifications, chats).
+   - Share auth context (current user, logout, refresh) via React context/provider so every route can consume it easily.
+   - Add optimistic UI states and form validation tied to the new endpoints.
+
+5. Developer Experience & Ops
+   - Containerize backend + frontend with Docker Compose for one-command startup.
+   - Add Makefile/NPM scripts to run migrations, seed data, and execute tests.
+   - Introduce lint/test hooks (Go tests, ESLint) and document runbooks in `.documentation`.
+
+6. Media & Real-Time Enhancements
+   - Implement upload pipeline (size/type validation, storage paths) for avatars and post attachments.
+   - Layer WebSocket presence indicators and typing states once basic chat is stable.
+   - Add background jobs (cron or goroutines) for cleanup tasks (expired sessions, stale notifications).
+
+7. QA & Rollout
+   - Write end-to-end smoke scripts (curl collections or Postman) to validate every feature slice.
+   - Capture test matrices in `.documentation/audit-to-pass.txt` before final submission.
+   - Review accessibility/responsiveness on the frontend and polish copy before presenting.
