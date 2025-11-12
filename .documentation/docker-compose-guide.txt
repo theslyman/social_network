@@ -1,0 +1,29 @@
+Docker Compose Bootstrapping Notes (Nov 2025)
+============================================
+
+Goal: one command that starts the Go backend (port 8080) and the Next.js frontend (port 3000) without installing Go/Node locally.
+
+Files Added
+-----------
+1. `backend/Dockerfile` – builds the Go server:
+   - Stage 1 uses `golang:1.22` to `go build ./cmd/server`.
+   - Stage 2 copies the binary + `internal/` for migrations, exposes port 8080, and runs `./server`.
+2. `frontend/Dockerfile` – uses `node:20` to install deps, copy the Next.js app, expose port 3000, and run `npm run dev`.
+3. `docker-compose.yml` – defines `backend` + `frontend` services. The frontend receives `NEXT_PUBLIC_API_URL=http://backend:8080`, so client-side fetches talk to the containerized API automatically.
+4. `frontend/lib/auth.js` now reads `process.env.NEXT_PUBLIC_API_URL` (falls back to `http://localhost:8080` for non-Docker dev).
+
+Running Everything
+------------------
+1. From repo root run: `docker compose build` (first time or after Dockerfile changes).
+2. Then start the stack: `docker compose up`  
+   - Backend logs: database creation, migrations, HTTP server on `:8080`.
+   - Frontend logs: Next.js dev server ready at `http://localhost:3000`.
+3. Visit `http://localhost:3000` in the browser; the frontend calls `http://backend:8080` internally, which Compose resolves over its default network.
+4. Stop with `Ctrl+C` (foreground) or `docker compose down` (background). The SQLite file persists because `backend/data` is bind-mounted.
+
+Common Tweaks
+-------------
+- Rebuild after dependency changes: `docker compose build frontend` or `docker compose up --build`.
+- Tail specific logs: `docker compose logs backend -f`.
+- Exec into a container for debugging: `docker compose exec backend /bin/bash`.
+- To run production Next.js instead of dev, change the frontend Dockerfile command to `npm run build` + `npm run start` and rebuild.

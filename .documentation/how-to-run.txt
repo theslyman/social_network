@@ -1,0 +1,6 @@
+How to Run (Docker)
+
+1. Install Docker Desktop (so `docker` + `docker compose` work).
+2. From the repo root run `docker compose build` (first time only).
+3. Start everything with `docker compose up`.
+4. Open http://localhost:3000 in your browser to use the app.

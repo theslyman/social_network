@@ -1,5 +1,8 @@
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+
 export async function loginUser(credentials) {
-  const response = await fetch("http://localhost:8080/api/login", {
+  const response = await fetch(`${API_BASE_URL}/api/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -30,7 +33,7 @@ export async function loginUser(credentials) {
 }
 
 export async function registerUser(payload) {
-  const response = await fetch("http://localhost:8080/api/register", {
+  const response = await fetch(`${API_BASE_URL}/api/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -60,7 +63,7 @@ export async function registerUser(payload) {
 }
 
 export async function logoutUser() {
-  const response = await fetch("http://localhost:8080/api/logout", {
+  const response = await fetch(`${API_BASE_URL}/api/logout`, {
     method: "POST",
     credentials: "include",
   });
