@@ -11,6 +11,7 @@ Files Added
 2. `frontend/Dockerfile` – uses `node:20` to install deps, copy the Next.js app, expose port 3000, and run `npm run dev`.
 3. `docker-compose.yml` – defines `backend` + `frontend` services. The frontend receives `NEXT_PUBLIC_API_URL=http://backend:8080`, so client-side fetches talk to the containerized API automatically.
 4. `frontend/lib/auth.js` now reads `process.env.NEXT_PUBLIC_API_URL` (falls back to `http://localhost:8080` for non-Docker dev).
+5. Backend service exports `SESSION_COOKIE_NAME`, `SESSION_TTL_HOURS`, and `SESSION_COOKIE_SECURE` so cookies/sessions behave the same for the whole team.
 
 Running Everything
 ------------------

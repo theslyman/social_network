@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./AppShell.module.css";
-import { logoutUser } from "@/lib/auth";
+import { logoutUser, fetchCurrentUser } from "@/lib/auth";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -18,6 +18,33 @@ export default function AppShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function verifySession() {
+      try {
+        const user = await fetchCurrentUser();
+        if (!cancelled) {
+          setCurrentUser(user);
+          setIsCheckingSession(false);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setIsCheckingSession(false);
+          router.replace("/login");
+        }
+      }
+    }
+
+    verifySession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   async function handleLogout() {
     if (isLoggingOut) {
@@ -27,11 +54,20 @@ export default function AppShell({ children }) {
     setIsLoggingOut(true);
     try {
       await logoutUser();
+      setCurrentUser(null);
       router.push("/login");
     } catch (error) {
       console.error("Failed to log out", error);
       setIsLoggingOut(false);
     }
+  }
+
+  if (isCheckingSession) {
+    return (
+      <div className={styles.loadingState}>
+        <p>Checking session…</p>
+      </div>
+    );
   }
 
   return (

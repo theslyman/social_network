@@ -93,3 +93,9 @@ Response example:
   "updatedAt": "2025-10-22T18:26:59Z"
 }
 ```
+
+Session persistence (Nov 2025)
+-----------------------------
+- Sessions now live in the SQLite `sessions` table instead of memory, so restarting the Go server keeps users signed in until their TTL (default 24h) expires.
+- Cookies are issued with `SameSite=Lax`, `HttpOnly`, and (configurable) `Secure` flags; tweak `SESSION_COOKIE_SECURE`/`SESSION_COOKIE_NAME`/`SESSION_TTL_HOURS` via environment variables if you need different behavior.
+- The frontend AppShell calls `/api/me` on mount; if the session is missing or expired it redirects to `/login`, ensuring all authenticated routes are guarded automatically.

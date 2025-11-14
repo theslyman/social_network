@@ -5,6 +5,9 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
 
 	dbpkg "social-network/backend/internal/db"
 	handlers "social-network/backend/internal/http"
@@ -29,8 +32,8 @@ func main() {
 	}
 
 	userStore := dbpkg.NewUserStore(database)
-	sessionStore := handlers.NewSessionStore()
-	authHandler := handlers.NewAuthHandler(userStore, sessionStore)
+	sessionStore := dbpkg.NewSessionStore(database)
+	authHandler := handlers.NewAuthHandler(userStore, sessionStore, buildAuthConfig())
 
 	//hook handler into router
 
@@ -48,5 +51,30 @@ func main() {
 
 	if err := http.ListenAndServe(addr, mux); err != nil {
 		log.Fatalf("server error: %v", err)
+	}
+}
+
+func buildAuthConfig() handlers.AuthConfig {
+	cookieName := os.Getenv("SESSION_COOKIE_NAME")
+	if cookieName == "" {
+		cookieName = "session_id"
+	}
+
+	sessionTTL := 24 * time.Hour
+	if ttlEnv := os.Getenv("SESSION_TTL_HOURS"); ttlEnv != "" {
+		if hours, err := strconv.Atoi(ttlEnv); err == nil && hours > 0 {
+			sessionTTL = time.Duration(hours) * time.Hour
+		} else {
+			log.Printf("invalid SESSION_TTL_HOURS value %q, defaulting to 24h", ttlEnv)
+		}
+	}
+
+	cookieSecure := strings.EqualFold(os.Getenv("SESSION_COOKIE_SECURE"), "true")
+
+	return handlers.AuthConfig{
+		CookieName:   cookieName,
+		SessionTTL:   sessionTTL,
+		CookieSecure: cookieSecure,
+		CookieDomain: os.Getenv("SESSION_COOKIE_DOMAIN"),
 	}
 }

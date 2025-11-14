@@ -4,6 +4,9 @@ services:
       context: ./backend
     environment:
       - PORT=8080
+      - SESSION_COOKIE_NAME=session_id
+      - SESSION_TTL_HOURS=24
+      - SESSION_COOKIE_SECURE=false
     ports:
       - "8080:8080"
     volumes:

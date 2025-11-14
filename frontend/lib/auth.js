@@ -77,3 +77,16 @@ export async function logoutUser() {
     throw new Error(message);
   }
 }
+
+export async function fetchCurrentUser() {
+  const response = await fetch(`${API_BASE_URL}/api/me`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error("Not authenticated");
+  }
+
+  return response.json();
+}

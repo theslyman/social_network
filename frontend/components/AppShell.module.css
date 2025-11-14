@@ -91,3 +91,13 @@ color: #ffffff;
   font-weight: 600;
 }
 
+.loadingState {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #09090b;
+  color: #f8fafc;
+  font-size: 1.1rem;
+}
+
