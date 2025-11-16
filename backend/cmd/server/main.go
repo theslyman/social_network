@@ -33,7 +33,10 @@ func main() {
 
 	userStore := dbpkg.NewUserStore(database)
 	sessionStore := dbpkg.NewSessionStore(database)
-	authHandler := handlers.NewAuthHandler(userStore, sessionStore, buildAuthConfig())
+	followStore := dbpkg.NewFollowStore(database)
+	authConfig := buildAuthConfig()
+	authHandler := handlers.NewAuthHandler(userStore, sessionStore, authConfig)
+	followHandler := handlers.NewFollowHandler(userStore, followStore, sessionStore, authConfig)
 
 	//hook handler into router
 
@@ -45,6 +48,7 @@ func main() {
 	mux.HandleFunc("/api/login", authHandler.Login)
 	mux.HandleFunc("/api/logout", authHandler.Logout)
 	mux.HandleFunc("/api/me", authHandler.Me)
+	mux.HandleFunc("/api/follow", followHandler.Follow)
 
 	addr := ":8080"
 	log.Printf("backend server listening on %s", addr)

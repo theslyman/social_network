@@ -11,3 +11,4 @@
 2025-10-22 - Reinforced auth flow with age (13+) DOB validation, wired the Next.js register/login/logout flows to the Go API (with cookie handling), and updated the session docs accordingly.
 2025-11-14 - Hardened auth by persisting sessions in SQLite, securing cookies (SameSite/HttpOnly/Secure), gating frontend routes via `/api/me`, and wrapping backend/frontend in Docker Compose for one-command startup.
 2025-11-14 - Planned the followers schema, added the migration + models + repository helpers so follow requests/approvals can hook into a real table.
+2025-11-16 - Built POST /api/follow endpoint (auto-accept v. pending based on profile privacy) and tested via postman.

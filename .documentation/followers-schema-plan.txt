@@ -37,4 +37,5 @@ Next Steps
 ----------
 - Create migration `000003_create_followers_table` to add the table + indexes.
 - Add `models.Follow` struct, plus repository helpers for create/update/list.
-- Hook into future HTTP handlers for follow/unfollow flows.
+- Hook into HTTP handlers for follow/unfollow flows.
+- Initial endpoint (Nov 2025): `POST /api/follow` takes `{ "targetUserId": number }`, checks privacy, and inserts either `pending` or `accepted` rows. Public profiles auto-accept; private ones stay pending until an approval endpoint flips the status.
