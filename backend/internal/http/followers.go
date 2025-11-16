@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"social-network/backend/internal/db"
@@ -30,6 +31,11 @@ func NewFollowHandler(users *db.UserStore, follows *db.FollowStore, sessions *db
 
 type FollowRequestPayload struct {
 	TargetUserID int64 `json:"targetUserId"`
+}
+
+type FollowDecisionPayload struct {
+	FollowID int64  `json:"followId"`
+	Action   string `json:"action"`
 }
 
 func (h *FollowHandler) Follow(w http.ResponseWriter, r *http.Request) {
@@ -128,6 +134,94 @@ func (h *FollowHandler) Follow(w http.ResponseWriter, r *http.Request) {
 		"requestedAt":  follow.RequestedAt,
 		"respondedAt":  follow.RespondedAt,
 		"profileState": targetUser.ProfilePrivacy,
+	})
+}
+
+func (h *FollowHandler) Respond(w http.ResponseWriter, r *http.Request) {
+	if enableCORS(w, r) {
+		return
+	}
+
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if enableCORS(w, r) {
+		return
+	}
+
+	var payload FollowDecisionPayload
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		http.Error(w, "invalid body", http.StatusBadRequest)
+		return
+	}
+
+	if payload.FollowID <= 0 {
+		http.Error(w, "invalid follow id", http.StatusBadRequest)
+		return
+	}
+
+	ctx := r.Context()
+
+	currentUser, err := h.resolveAuthenticatedUser(ctx, r)
+	if err != nil {
+		if errors.Is(err, errNotAuthenticated) {
+			http.Error(w, "not authenticated", http.StatusUnauthorized)
+			return
+		}
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	request, err := h.Follows.FindByID(ctx, payload.FollowID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "follow request not found", http.StatusNotFound)
+			return
+		}
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	if request.FollowedID != currentUser.ID {
+		http.Error(w, "not authorized to modify this request", http.StatusForbidden)
+		return
+	}
+
+	if request.Status != models.FollowStatusPending {
+		http.Error(w, "request already handled", http.StatusConflict)
+		return
+	}
+
+	var newStatus models.FollowStatus
+	switch strings.ToLower(payload.Action) {
+	case "accept":
+		newStatus = models.FollowStatusAccepted
+	case "decline":
+		newStatus = models.FollowStatusDeclined
+	default:
+		http.Error(w, "action must be accept or decline", http.StatusBadRequest)
+		return
+	}
+
+	now := time.Now().UTC()
+	if err := h.Follows.UpdateStatus(ctx, request.ID, newStatus, &now); err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	request.Status = newStatus
+	request.RespondedAt = &now
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"id":          request.ID,
+		"status":      request.Status,
+		"followerId":  request.FollowerID,
+		"followedId":  request.FollowedID,
+		"requestedAt": request.RequestedAt,
+		"respondedAt": request.RespondedAt,
 	})
 }
 

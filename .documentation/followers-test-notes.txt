@@ -36,3 +36,15 @@ Test Steps
 
 5. **DB inspection**
    - `sqlite3 backend/data/app.db "SELECT follower_id, followed_id, status FROM followers;"` to confirm rows match expected statuses.
+
+6. **Decision endpoint**
+   - While logged in as the private profile, call:
+     ```
+     fetch("http://localhost:8080/api/follow/decision", {
+       method: "POST",
+       credentials: "include",
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify({ followId: <row id>, action: "accept" })
+     })
+     ```
+   - Expect status to change to `accepted` (or `declined`) and `responded_at` filled.

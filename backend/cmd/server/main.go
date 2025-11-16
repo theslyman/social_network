@@ -49,6 +49,7 @@ func main() {
 	mux.HandleFunc("/api/logout", authHandler.Logout)
 	mux.HandleFunc("/api/me", authHandler.Me)
 	mux.HandleFunc("/api/follow", followHandler.Follow)
+	mux.HandleFunc("/api/follow/decision", followHandler.Respond)
 
 	addr := ":8080"
 	log.Printf("backend server listening on %s", addr)

@@ -185,3 +185,32 @@ func (s *FollowStore) FindRelation(ctx context.Context, followerID, followedID i
 
 	return &follow, nil
 }
+
+func (s *FollowStore) FindByID(ctx context.Context, id int64) (*models.Follow, error) {
+	const query = `
+        SELECT id, follower_id, followed_id, status, requested_at, responded_at, updated_at
+        FROM followers
+        WHERE id = ?
+        LIMIT 1`
+
+	var follow models.Follow
+	var responded sql.NullTime
+	if err := s.db.QueryRowContext(ctx, query, id).Scan(
+		&follow.ID,
+		&follow.FollowerID,
+		&follow.FollowedID,
+		&follow.Status,
+		&follow.RequestedAt,
+		&responded,
+		&follow.UpdatedAt,
+	); err != nil {
+		return nil, err
+	}
+
+	if responded.Valid {
+		value := responded.Time
+		follow.RespondedAt = &value
+	}
+
+	return &follow, nil
+}

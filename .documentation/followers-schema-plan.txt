@@ -39,3 +39,4 @@ Next Steps
 - Add `models.Follow` struct, plus repository helpers for create/update/list.
 - Hook into HTTP handlers for follow/unfollow flows.
 - Initial endpoint (Nov 2025): `POST /api/follow` takes `{ "targetUserId": number }`, checks privacy, and inserts either `pending` or `accepted` rows. Public profiles auto-accept; private ones stay pending until an approval endpoint flips the status.
+- Follow decision endpoint (Nov 2025): `POST /api/follow/decision` with `{ "followId": number, "action": "accept"|"decline" }` ensures the current user owns the request, then updates `status` + `responded_at`.
