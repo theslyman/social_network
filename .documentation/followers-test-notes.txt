@@ -48,3 +48,13 @@ Test Steps
      })
      ```
    - Expect status to change to `accepted` (or `declined`) and `responded_at` filled.
+
+7. **Pending requests list**
+   - `GET http://localhost:8080/api/follow/pending` with the private user’s session cookie.
+   - Response should be JSON array of pending rows (`id`, `followerId`, `requestedAt`), ready for the UI to show decision buttons.
+
+8. **Accepted followers**
+   - `GET http://localhost:8080/api/followers` while logged in; expect list of `{ followerId, since }`.
+
+9. **Accepted following**
+   - `GET http://localhost:8080/api/following`; expect list of `{ followedId, since }`.

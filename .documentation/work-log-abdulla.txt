@@ -13,3 +13,4 @@
 2025-11-14 - Planned the followers schema, added the migration + models + repository helpers so follow requests/approvals can hook into a real table.
 2025-11-16 - Built POST /api/follow endpoint (auto-accept v. pending based on profile privacy) and tested via postman.
 2025-11-16 - Added follow decision endpoint (/api/follow/decision) so private users can accept/decline pending requests.
+2025-11-17 - Added follower/following list endpoints and verified pending/accepted flows end-to-end.

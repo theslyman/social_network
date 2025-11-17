@@ -225,6 +225,157 @@ func (h *FollowHandler) Respond(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (h *FollowHandler) PendingRequests(w http.ResponseWriter, r *http.Request) {
+	if enableCORS(w, r) {
+		return
+	}
+
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if enableCORS(w, r) {
+		return
+	}
+
+	ctx := r.Context()
+
+	currentUser, err := h.resolveAuthenticatedUser(ctx, r)
+	if err != nil {
+		if errors.Is(err, errNotAuthenticated) {
+			http.Error(w, "not authenticated", http.StatusUnauthorized)
+			return
+		}
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	pending, err := h.Follows.ListFollowers(ctx, currentUser.ID, models.FollowStatusPending)
+	if err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	type pendingResponse struct {
+		ID          int64     `json:"id"`
+		FollowerID  int64     `json:"followerId"`
+		FollowedID  int64     `json:"followedId"`
+		RequestedAt time.Time `json:"requestedAt"`
+	}
+
+	result := make([]pendingResponse, 0, len(pending))
+	for _, req := range pending {
+		result = append(result, pendingResponse{
+			ID:          req.ID,
+			FollowerID:  req.FollowerID,
+			FollowedID:  req.FollowedID,
+			RequestedAt: req.RequestedAt,
+		})
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(result)
+}
+
+func (h *FollowHandler) AcceptedFollowers(w http.ResponseWriter, r *http.Request) {
+	if enableCORS(w, r) {
+		return
+	}
+
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if enableCORS(w, r) {
+		return
+	}
+
+	ctx := r.Context()
+
+	currentUser, err := h.resolveAuthenticatedUser(ctx, r)
+	if err != nil {
+		if errors.Is(err, errNotAuthenticated) {
+			http.Error(w, "not authenticated", http.StatusUnauthorized)
+			return
+		}
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	records, err := h.Follows.ListFollowers(ctx, currentUser.ID, models.FollowStatusAccepted)
+	if err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	type followerResponse struct {
+		FollowerID int64     `json:"followerId"`
+		Since      time.Time `json:"since"`
+	}
+
+	result := make([]followerResponse, 0, len(records))
+	for _, rec := range records {
+		result = append(result, followerResponse{
+			FollowerID: rec.FollowerID,
+			Since:      rec.RequestedAt,
+		})
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(result)
+}
+
+func (h *FollowHandler) AcceptedFollowing(w http.ResponseWriter, r *http.Request) {
+	if enableCORS(w, r) {
+		return
+	}
+
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if enableCORS(w, r) {
+		return
+	}
+
+	ctx := r.Context()
+
+	currentUser, err := h.resolveAuthenticatedUser(ctx, r)
+	if err != nil {
+		if errors.Is(err, errNotAuthenticated) {
+			http.Error(w, "not authenticated", http.StatusUnauthorized)
+			return
+		}
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	records, err := h.Follows.ListFollowing(ctx, currentUser.ID, models.FollowStatusAccepted)
+	if err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
+
+	type followingResponse struct {
+		FollowedID int64     `json:"followedId"`
+		Since      time.Time `json:"since"`
+	}
+
+	result := make([]followingResponse, 0, len(records))
+	for _, rec := range records {
+		result = append(result, followingResponse{
+			FollowedID: rec.FollowedID,
+			Since:      rec.RequestedAt,
+		})
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(result)
+}
+
 var errNotAuthenticated = errors.New("not authenticated")
 
 func (h *FollowHandler) resolveAuthenticatedUser(ctx context.Context, r *http.Request) (*models.User, error) {
