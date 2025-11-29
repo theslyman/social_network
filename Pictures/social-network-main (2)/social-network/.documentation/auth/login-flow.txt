@@ -1,0 +1,101 @@
+Login Flow Outline
+==================
+
+1. Client submits login form: 
+   - Method: POST `/api/login`
+   - Body: JSON with `email` and `password`
+   - Frontend will ensure the inputs are trimmed before sending.
+
+2. Handler performs basic validation: (done)
+   - Normalize email (trim + lowercase) and make sure both fields are non-empty.
+   - Return `400 Bad Request` if validation fails.
+
+3. Lookup user record: (done)
+   - Use `UserStore.FindByEmail(ctx, email)`.
+   - If no record is found, respond with `401 Unauthorized` plus a generic error message.
+
+4. Verify password: (done)
+   - Compare the stored `password_hash` using `bcrypt.CompareHashAndPassword`.
+   - On mismatch, respond with `401 Unauthorized`.
+
+5. Create session entry:
+   - Generate a secure random session ID (UUID or crypto random bytes).
+   - Store session data (at minimum `user_id` + timestamps) in the session store.
+   - For the first pass we can keep it in memory; later we can back it with SQLite.
+
+6. Set session cookie:
+   - Cookie name: `session_id` (final name can change later).
+   - Mark it `HttpOnly`, `Secure` (when we run over HTTPS), and set a reasonable expiry (e.g., 24h).
+   - Attach the cookie to the response so the browser keeps the user logged in.
+
+7. Send success response:
+   - Status: `200 OK`.
+   - Body: basic user profile info to hydrate the frontend (id, name, privacy flag, etc.).
+   - Future enhancement: include session expiry or roles if needed.
+
+8. Logout / session invalidation (done)
+   - `/api/logout` deletes the stored session (`SessionStore.Delete`) and clears the browser cookie by setting `Max-Age: -1` / past `Expires`.
+   - Handler returns `204 No Content` so the client just knows the user is signed out.
+
+Sample Requests (for Postman or curl)
+-------------------------------------
+
+**Register**
+```
+POST http://localhost:8080/api/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123",
+  "firstName": "Test",
+  "lastName": "User",
+  "dateOfBirth": "1990-01-01",
+  "profilePublic": true
+}
+```
+
+**Login** (captures `session_id` cookie on success)
+```
+POST http://localhost:8080/api/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123"
+}
+```
+- Backend validation rejects future dates or users younger than 13 years old, so the frontend reflects those errors to the user.
+
+**Logout** (no body required; must include cookie from previous login)
+```
+POST http://localhost:8080/api/logout
+Cookie: session_id=<value returned from login>
+```
+
+**Check Current Session (`/api/me`)**
+```
+GET http://localhost:8080/api/me
+Cookie: session_id=<value returned from login>
+
+Response example:
+{
+  "about": null,
+  "avatarUrl": null,
+  "createdAt": "2025-10-22T18:26:59Z",
+  "dateOfBirth": "1990-01-01",
+  "email": "test123@example.com",
+  "firstName": "Test",
+  "id": 3,
+  "lastName": "User",
+  "nickname": null,
+  "profilePrivacy": "public",
+  "updatedAt": "2025-10-22T18:26:59Z"
+}
+```
+
+Session persistence (Nov 2025)
+-----------------------------
+- Sessions now live in the SQLite `sessions` table instead of memory, so restarting the Go server keeps users signed in until their TTL (default 24h) expires.
+- Cookies are issued with `SameSite=Lax`, `HttpOnly`, and (configurable) `Secure` flags; tweak `SESSION_COOKIE_SECURE`/`SESSION_COOKIE_NAME`/`SESSION_TTL_HOURS` via environment variables if you need different behavior.
+- The frontend AppShell calls `/api/me` on mount; if the session is missing or expired it redirects to `/login`, ensuring all authenticated routes are guarded automatically.

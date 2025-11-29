@@ -1,0 +1,16 @@
+2025-09-30 - Today I created the Next.js login page route, added scoped styles, hooked up controlled inputs with state, and added simple client-side validation plus status messaging.
+2025-10-01 - Finished the registration form, mirrored styling, wired controlled inputs, added validation/status messages, and a submitting state placeholder.
+2025-10-03 - set up reusable client side AppShell component , wrapped app with header and sidebar, wired navigation to actual routes, highlight active opage in sidebar.
+2025-10-04 - Added AppShell layout with sidebar nav, renamed links, isolated auth layout, and scaffolded the home feed placeholder with composer, posts, and sidebar widgets.
+2025-10-04 - Scaffolded profile page layout with placeholders for privacy toggle, about info, activity history, and user posts; refined styling and layout balance.
+2025-10-04 - planned groups section and added sidebar nav route placeholders.
+2025-10-06 - Scaffolded notifications and chats pages with structured placeholders across required sections, ready for backend integration.
+2025-10-08 - Initialized Go backend module, structured folders, added SQLite helper + migration runner, created users migration, and verified DB creation.
+2025-10-13 - Added user model and repository, implemented registration handler with bcrypt hashing and optional fields, wired /api/register route, and documented backend overview plus curl usage.
+2025-10-18 - Added in-memory session store, updated login handler to create session IDs and set secure cookies, and wired the server bootstrap to share the session store.
+2025-10-22 - Reinforced auth flow with age (13+) DOB validation, wired the Next.js register/login/logout flows to the Go API (with cookie handling), and updated the session docs accordingly.
+2025-11-14 - Hardened auth by persisting sessions in SQLite, securing cookies (SameSite/HttpOnly/Secure), gating frontend routes via `/api/me`, and wrapping backend/frontend in Docker Compose for one-command startup.
+2025-11-14 - Planned the followers schema, added the migration + models + repository helpers so follow requests/approvals can hook into a real table.
+2025-11-16 - Built POST /api/follow endpoint (auto-accept v. pending based on profile privacy) and tested via postman.
+2025-11-16 - Added follow decision endpoint (/api/follow/decision) so private users can accept/decline pending requests.
+2025-11-17 - Added follower/following list endpoints and verified pending/accepted flows end-to-end.

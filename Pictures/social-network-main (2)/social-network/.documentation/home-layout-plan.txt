@@ -1,0 +1,18 @@
+What the home route ultimately needs to surface
+
+- Post creation (users can write posts, add images/GIFs, choose privacy).
+- Timeline of posts (from self + followed users/groups, showing privacy metadata).
+- Entry points to other features: notifications, followers/following, groups, chats.
+
+ our home page can be structured like this:
+
+ 1. Composer at the top: placeholder card for “What’s on your mind?”. Later it gets form fields for text, privacy selector, media upload.
+ 2. Feed list: repeated “post card” placeholder with sections for author info, content, actions (like/comment) to flesh out later.
+ 3. Compact sidebar: just a vertical list of links or sections pointing to Notifications, Groups, Chats, maybe “Recommended group” stubs. This satisfies navigation and helps frame features without overbuilding extras. it will be easier this way.
+
+so:
+- Center column: composer + post list blocks (placeholders).
+- Right column: small cards with links like “Notifications”, “Your Groups”, “Chats”.
+
+The profile page will eventually pull the registration data (name, nickname, avatar, about, etc.) plus posts/activity for the specific user. Keeping them separate
+and lives on a dedicated route

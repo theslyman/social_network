@@ -1,0 +1,160 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 2rem;
+}
+
+.feedColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.composer {
+  background: #11121a;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.composer textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: none;
+  border: 1px solid #2f3140;
+  border-radius: 10px;
+  background: #0f1017;
+  color: #f8fafc;
+  padding: 0.85rem;
+}
+
+.composerFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.buttonGroup {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.buttonGhost,
+.buttonPrimary {
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 1.35rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.buttonGhost {
+  background: transparent;
+  color: #cbd5f5;
+  border: 1px solid #24304a;
+}
+
+.buttonPrimary {
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  color: #ffffff;
+}
+
+.buttonGhost:hover,
+.buttonPrimary:hover {
+  opacity: 0.88;
+}
+
+.feedList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.postCard {
+  background: #11121a;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.postMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+
+.postBody {
+  line-height: 1.6;
+}
+
+.postActions {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: #a5b4fc;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.widget {
+  background: #11121a;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.widget h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.widgetList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.widgetItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.widgetItem a {
+  color: #7c9bff;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.widgetItem a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: none;
+  }
+}

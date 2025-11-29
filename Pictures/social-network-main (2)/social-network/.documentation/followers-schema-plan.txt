@@ -1,0 +1,45 @@
+Followers Schema Plan (Nov 2025)
+================================
+
+Goals
+-----
+- Support both instant follows (public profiles) and approval workflows (private profiles).
+- Keep a single source of truth for follower relationships, including pending requests.
+- Make it easy to query “followers”, “following”, and outstanding requests.
+
+Table: `followers`
+------------------
+| Column       | Type     | Notes                                                |
+|--------------|----------|------------------------------------------------------|
+| `id`         | INTEGER  | Primary key, autoincrement                           |
+| `follower_id`| INTEGER  | User who initiated the follow (FK -> users.id)       |
+| `followed_id`| INTEGER  | Target user being followed (FK -> users.id)          |
+| `status`     | TEXT     | `pending`, `accepted`, `declined`, `blocked`         |
+| `requested_at`| DATETIME| When the request was created (default now)           |
+| `responded_at`| DATETIME| Nullable; when accepted/declined/block happened      |
+| `updated_at` | DATETIME | Auto timestamp for auditing                          |
+
+Constraints & Indexes
+---------------------
+- `CHECK (status IN ('pending','accepted','declined','blocked'))`
+- `UNIQUE(follower_id, followed_id)` to prevent duplicates.
+- Indexes on `followed_id` and `follower_id` for fast follower/following queries.
+- `FOREIGN KEY` references cascade `ON DELETE CASCADE` so deleting a user cleans relationships.
+
+Workflow Mapping
+----------------
+1. Public profile follow -> insert row with `status='accepted'`, `responded_at = requested_at`.
+2. Private profile follow -> insert row with `status='pending'`, await approval. Approver flips to `accepted` or `declined`.
+3. Unfollow -> delete row (or set `status='declined'` if we want audit history).
+4. Blocking -> `status='blocked'`, prevents future automatic re-follow.
+
+Next Steps
+----------
+- Create migration `000003_create_followers_table` to add the table + indexes.
+- Add `models.Follow` struct, plus repository helpers for create/update/list.
+- Hook into HTTP handlers for follow/unfollow flows.
+- Initial endpoint (16 Nov 2025): `POST /api/follow` takes `{ "targetUserId": number }`, checks privacy, and inserts either `pending` or `accepted` rows. Public profiles auto-accept; private ones stay pending until an approval endpoint flips the status.
+- Follow decision endpoint (Nov 2025): `POST /api/follow/decision` with `{ "followId": number, "action": "accept"|"decline" }` ensures the current user owns the request, then updates `status` + `responded_at`.
+- Pending list endpoint (17 Nov 2025): `GET /api/follow/pending` returns all pending requests targeting the authenticated user so the UI can display and approve/decline them.
+- Followers list endpoint (Nov 2025): `GET /api/followers` returns accepted followers (`followerId`, `since`).
+- Following list endpoint (Nov 2025): `GET /api/following` returns accepted followees (`followedId`, `since`).

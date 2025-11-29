@@ -1,0 +1,11 @@
+- Auth: registration and login collecting email, password, first/last name, DOB, plus optional avatar, nickname, about. Sessions + cookies keep users logged in; logout available anytime.
+- Profiles: show user info, activity, posts, followers/following. Users toggle public vs private profile; private requires accepted follow requests.
+- Followers: send follow requests; accept/decline for private profiles, auto-follow for public ones.
+- Posts & comments: users create posts/comments with optional images/GIFs and choose privacy (public / followers / selected followers).
+- Groups: create groups with descriptions, invite or approve members, browse groups. Inside groups, members post/comment and create events (title, description, datetime, options like Going/Not going, voting).
+- Chat: private messaging via WebSocket between users who follow/be-followed. Group chats for members, plus emoji support.
+- Notifications: visible on every page; alert for follow requests, group invitations, join requests, new group events, etc.
+- Backend: Go server that handles auth, sessions/cookies, image handling (JPEG/PNG/GIF), WebSockets for chat, SQLite with migrations (using structure like backend/pkg/db/migrations/sqlite/...), helper for DB connection.
+- Frontend: built with a JS framework (we chose Next.js) to consume the API.
+- Docker: separate containers for frontend and backend.
+- Allowed packages include Gorilla WebSocket, golang-migrate, sqlite3, bcrypt, UUID, in addition to Go standard library.

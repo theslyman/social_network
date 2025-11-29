@@ -1,0 +1,23 @@
+created template react by running command in wsl
+
+``npm create vite@latest <project-name> -- --template react``
+
+
+that should do the 
+npm install
+npm run dev
+
+but if you want to set up react with next js :
+
+setted up frontend folder with next js sitting on react with commands
+
+npx create-next-app@latest . --javascript --app --no-tailwind --use-npm --eslint (this failed because PowerShell blocks npx.ps1).
+cmd /c "npx create-next-app@latest . --javascript --app --no-tailwind --use-npm --eslint" (this stopped at prompts).
+Finally cmd /c "npx create-next-app@latest . --javascript --app --no-tailwind --use-npm --eslint --no-src-dir --no-turbopack --import-alias @/*" which completed and generated the Next.js project in frontend/.
+
+
+
+to run dev in windows to get live update
+
+cmd /c "npm run dev"
+I tried running npm run dev directly in PowerShell, but PowerShell blocked it (npm.ps1 cannot be loaded because running scripts is disabled).

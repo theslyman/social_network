@@ -1,0 +1,69 @@
+Backend Overview
+================
+
+Context
+-------
+This backend is written in Go and lives under the `backend/` directory.  
+Key pieces:
+* `cmd/server/main.go` – entry point that opens the SQLite database, runs migrations, and registers HTTP routes.
+* `internal/db` – database helpers (SQLite connection, user repository).
+* `internal/migrations/sqlite` – SQL files that describe schema changes (migrations).
+* `internal/models` – Go structs that mirror database tables.
+* `internal/http` – HTTP handlers (currently includes registration logic).
+
+Migrations
+----------
+Migrations are versioned SQL scripts that describe how the database schema evolves.  
+* `*.up.sql` files create or modify objects (e.g., tables, indexes).  
+* `*.down.sql` files undo the change.  
+On startup, `ApplySQLiteMigrations` scans the migration directory, runs any pending `up` scripts, and records them in the `schema_migrations` table to avoid re-running.
+
+Running the backend
+-------------------
+```
+cd backend
+go run ./cmd/server
+```
+
+This creates `data/app.db` (SQLite), applies migrations, and serves HTTP on port `8080`.
+
+Testing with curl (friendly tutorial)
+-------------------------------------
+These examples assume the server is running locally on port 8080.
+
+### Health check (GET)
+```
+curl http://localhost:8080/healthz
+```
+Expected response: `ok`
+
+### Register a user (POST)
+```
+curl -X POST http://localhost:8080/api/register \
+  -H "Content-Type: application/json" \
+  -d '{
+        "email": "alice@example.com",
+        "password": "SuperSecure123",
+        "firstName": "Alice",
+        "lastName": "Liddell",
+        "nickname": "alice",
+        "about": "Explorer",
+        "avatarUrl": "https://example.com/avatar.png",
+        "dateOfBirth": "1995-03-14",
+        "profilePublic": true
+      }'
+```
+On success, the server returns `201 Created` with a JSON body containing the new user id and profile details.
+
+This curl command does the following:
+1. `-X POST` sets the HTTP verb.
+2. `-H "Content-Type: application/json"` tells the server we are sending JSON.
+3. `-d '...'` provides the request body (matching the `RegisterRequest` structure).
+
+### Fetch health again (GET, verifying server still alive)
+```
+curl -i http://localhost:8080/healthz
+```
+`-i` shows response headers plus body.
+
+Future endpoints (login, follow, posts, etc.) will follow the same curl pattern: choose the verb, set JSON header if necessary, and supply `-d` with the payload.

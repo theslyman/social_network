@@ -1,0 +1,17 @@
+backend/
+├── cmd/
+│   └── server/
+├── internal/
+│   ├── http/        (handlers, middlewares)
+│   ├── db/          (database access)
+│   ├── models/      (data structures)
+│   └── migrations/  (SQL files)
+└── pkg/             (for reusable helpers, if needed later)
+
+
+cmd/server: entry point with main.go that starts the API server.
+internal/http: keeps route handlers and middleware organized and private to the module.
+internal/db: contains SQLite connection code and queries.
+internal/models: centralizes the Go structs representing your data (users, posts, groups, etc.).
+internal/migrations: holds .sql migration files (we’ll add them soon).
+pkg: optional area for utilities that might be reused across commands/packages.

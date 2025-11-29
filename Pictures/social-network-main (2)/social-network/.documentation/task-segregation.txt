@@ -1,0 +1,27 @@
+deadline: next sunday 26/10/2025
+backend shoudl be ready.
+
+
+Abdulla
+
+- User / login/ auth 
+- direct messsages chat functionality
+
+
+
+Hassan 
+
+- Post and associated structures
+
+Ahmed
+
+- Groups functionality
+    - event handling
+    - chat functionality
+    - database migration
+
+
+khadija
+- followers
+- notifications
+

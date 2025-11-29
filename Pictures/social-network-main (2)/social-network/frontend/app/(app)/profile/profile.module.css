@@ -1,0 +1,140 @@
+.page {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.mainColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.card {
+  background: #11121a;
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.profileHeader {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.avatarPlaceholder {
+  width: 104px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.75rem;
+  letter-spacing: 0.05em;
+}
+
+.profileHeaderContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.profileHeaderContent h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.profileHeaderContent span {
+  color: #94a3b8;
+}
+
+.statsRow {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.95rem;
+  margin-top: 0.25rem;
+}
+
+.sectionTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sectionTitle h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.buttonPrimary,
+.buttonGhost {
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.buttonPrimary {
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  color: #fff;
+}
+
+.buttonGhost {
+  background: transparent;
+  color: #cbd5f5;
+  border: 1px solid #2a3248;
+}
+
+.detailList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.activityList,
+.postsList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.activityItem,
+.postCard {
+  background: #0f1017;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    order: 2;
+  }
+}

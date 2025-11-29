@@ -1,0 +1,86 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.card {
+  background: #11121a;
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.card header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.card header small {
+  color: #94a3b8;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.listItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: #0f1017;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+
+.listItemContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.listItem strong {
+  font-weight: 600;
+}
+
+.listItem small {
+  color: #94a3b8;
+}
+
+.buttonRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.buttonPrimary,
+.buttonGhost {
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.buttonPrimary {
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  color: #fff;
+}
+
+.buttonGhost {
+  background: transparent;
+  color: #cbd5f5;
+  border: 1px solid #2a3248;
+}
