@@ -18,7 +18,7 @@ import (
 	"social-network/backend/internal/models"
 )
 
-func generateSessionID() (string, error) {
+func GenerateSessionID() (string, error) {
 	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {
 		return "", err
