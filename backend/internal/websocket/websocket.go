@@ -8,8 +8,9 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"social-network-backend/internal/models"
-	"social-network-backend/internal/http/auth"
+	"social-network/backend/internal/db"
+	"social-network/backend/internal/handlers"
+	"social-network/backend/internal/models"
 )
 
 // Client represents a websocket client
@@ -35,6 +36,10 @@ type Hub struct {
 
 	// Mutex for thread safety
 	mu sync.Mutex
+
+	// Database stores for persisting messages
+	messageStore      *db.MessageStore
+	groupMessageStore *db.GroupMessageStore
 }
 
 // Message represents a chat message
@@ -48,11 +53,13 @@ type Message struct {
 }
 
 // NewHub creates a new hub
-func NewHub() *Hub {
+func NewHub(messageStore *db.MessageStore, groupMessageStore *db.GroupMessageStore) *Hub {
 	return &Hub{
-		clients:    make(map[string]*Client),
-		register:   make(chan *Client),
-		unregister: make(chan *Client),
+		clients:           make(map[string]*Client),
+		register:          make(chan *Client),
+		unregister:        make(chan *Client),
+		messageStore:      messageStore,
+		groupMessageStore: groupMessageStore,
 	}
 }
 
@@ -113,7 +120,7 @@ var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
 	CheckOrigin: func(r *http.Request) bool {
-		return true // Allow all origins for now
+		return true // Configure properly in production
 	},
 }
 
@@ -125,7 +132,7 @@ func ServeWs(hub *Hub, w http.ResponseWriter, r *http.Request, userID string) {
 		return
 	}
 
-	clientID, err := auth.GenerateSessionID()
+	clientID, err := handlers.GenerateSessionID()
 	if err != nil {
 		log.Println(err)
 		return
@@ -208,15 +215,49 @@ func (c *Client) readPump() {
 			leaveMsgBytes, _ := json.Marshal(leaveMsg)
 			c.Hub.SendToChat(msg.ChatID, leaveMsgBytes)
 
-		case "chat_message":
+		case "private_message":
 			// Validate sender
 			if msg.SenderID != c.UserID {
 				log.Printf("invalid sender ID: %s != %s", msg.SenderID, c.UserID)
 				continue
 			}
 
-			// TODO: Save message to database
-			// For now, just broadcast to all clients in the chat
+			// Save message to database
+			dbMsg := &models.Message{
+				SenderID:   msg.SenderID,
+				ReceiverID: msg.ChatID, // For private messages, ChatID is the receiver's ID
+				Content:    msg.Content,
+			}
+			if err := c.Hub.messageStore.Create(nil, dbMsg); err != nil {
+				log.Printf("error saving private message: %v", err)
+			}
+
+			// Broadcast to recipient
+			msg.Timestamp = time.Now()
+			msgBytes, _ := json.Marshal(msg)
+			c.Hub.SendToUser(msg.ChatID, msgBytes)
+
+			// Send back to sender for confirmation
+			c.Send <- msgBytes
+
+		case "group_message":
+			// Validate sender
+			if msg.SenderID != c.UserID {
+				log.Printf("invalid sender ID: %s != %s", msg.SenderID, c.UserID)
+				continue
+			}
+
+			// Save message to database
+			dbMsg := &models.GroupMessage{
+				GroupID:  msg.ChatID,
+				SenderID: msg.SenderID,
+				Content:  msg.Content,
+			}
+			if err := c.Hub.groupMessageStore.Create(nil, dbMsg); err != nil {
+				log.Printf("error saving group message: %v", err)
+			}
+
+			// Broadcast to all group members
 			msg.Timestamp = time.Now()
 			msgBytes, _ := json.Marshal(msg)
 			c.Hub.SendToChat(msg.ChatID, msgBytes)
@@ -270,14 +311,12 @@ func (c *Client) writePump() {
 // Handler for websocket connections
 type Handler struct {
 	Hub *Hub
-	DB  interface{} // Will be replaced with actual DB interface
 }
 
 // NewHandler creates a new websocket handler
-func NewHandler(hub *Hub, db interface{}) *Handler {
+func NewHandler(hub *Hub) *Handler {
 	return &Handler{
 		Hub: hub,
-		DB:  db,
 	}
 }
 

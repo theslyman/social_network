@@ -58,6 +58,12 @@ func main() {
 	groupMemberHandler := handlers.NewGroupMemberHandler(groupMemberStore, sessionStore)
 	groupMessageHandler := handlers.NewGroupMessageHandler(groupMessageStore, groupMemberStore, sessionStore)
 
+	// WebSocket setup (must be imported: "social-network/backend/internal/websocket")
+	// Uncomment when websocket package is ready:
+	// hub := websocket.NewHub(messageStore, groupMessageStore)
+	// go hub.Run()
+	// wsHandler := websocket.NewHandler(hub)
+
 	// Setup router
 	mux := http.NewServeMux()
 
