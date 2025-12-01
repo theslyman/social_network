@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	// "strconv"
 	"strings"
 	"time"
 
@@ -26,10 +27,14 @@ func GenerateSessionID() (string, error) {
 	return hex.EncodeToString(buf), nil
 }
 
+func generateSessionID() (string, error) {
+	return GenerateSessionID()
+}
+
 // sets headers
 func enableCORS(w http.ResponseWriter, r *http.Request) bool {
 	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 	w.Header().Set("Access-Control-Allow-Credentials", "true")
 
@@ -91,24 +96,17 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//check http method
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	if enableCORS(w, r) {
-		return
-	}
-
-	//decode json into struct
 	var req RegisterRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid body", http.StatusBadRequest)
 		return
 	}
 
-	//validates fields
 	email := strings.TrimSpace(strings.ToLower(req.Email))
 	firstName := strings.TrimSpace(req.FirstName)
 	lastName := strings.TrimSpace(req.LastName)
@@ -145,7 +143,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
 
-	//queries the database
 	if _, err := h.Users.FindByEmail(ctx, email); err == nil {
 		http.Error(w, "email already registered", http.StatusConflict)
 		return
@@ -154,7 +151,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//hashes password
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		http.Error(w, "server error", http.StatusInternalServerError)
@@ -166,7 +162,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		privacy = "public"
 	}
 
-	//builds models.User
 	user := &models.User{
 		Email:          email,
 		PasswordHash:   string(hash),
@@ -184,7 +179,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//returns json
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]interface{}{
@@ -218,28 +212,23 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// reject non post requests
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	//json decoding block, reject bad josn
 	var req LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid body", http.StatusBadRequest)
 		return
 	}
 
-	//validate inputs
 	email := strings.TrimSpace(strings.ToLower(req.Email))
 	password := strings.TrimSpace(req.Password)
 	if email == "" || password == "" {
 		http.Error(w, "null creds", http.StatusBadRequest)
 		return
 	}
-
-	//fetch user by email
 
 	ctx := r.Context()
 
@@ -253,14 +242,10 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// add the bcrypt password check = request mathcin stored hash
-
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
 		http.Error(w, "password mismatch", http.StatusUnauthorized)
 		return
 	}
-
-	//mint session id , save it and send the cookie
 
 	sessionID, err := generateSessionID()
 	if err != nil {
@@ -280,10 +265,8 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	log.Printf("session created for user %d (%s)", user.ID, sessionID)
 
-	//setcookie last 24 hours
 	h.setSessionCookie(w, sessionID, expiresAt)
 
-	//the final response if success
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"id":             user.ID,
@@ -320,14 +303,12 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// user from db using id we pulled from session, as when we set , we set with user id
 func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	//requests to pick up headers
 	if enableCORS(w, r) {
 		return
 	}
@@ -384,7 +365,6 @@ func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
 		"createdAt":      user.CreatedAt,
 		"updatedAt":      user.UpdatedAt,
 	})
-
 }
 
 func (h *AuthHandler) setSessionCookie(w http.ResponseWriter, sessionID string, expiresAt time.Time) {
