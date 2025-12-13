@@ -54,7 +54,7 @@ func main() {
 	postHandler := handlers.NewPostHandler(postStore, sessionStore)
 	uploadHandler := handlers.NewUploadHandler(uploadsDir, "/uploads/")
 	messageHandler := handlers.NewMessageHandler(messageStore, sessionStore)
-	groupHandler := handlers.NewGroupHandler(groupStore, sessionStore, userStore)
+	groupHandler := handlers.NewGroupHandler(groupStore, sessionStore)
 	groupMemberHandler := handlers.NewGroupMemberHandler(groupMemberStore, sessionStore)
 	groupMessageHandler := handlers.NewGroupMessageHandler(groupMessageStore, groupMemberStore, sessionStore)
 
@@ -136,6 +136,22 @@ func main() {
 	mux.HandleFunc("/api/groups/join", groupMemberHandler.JoinGroup)
 	mux.HandleFunc("/api/groups/leave", groupMemberHandler.LeaveGroup)
 	mux.HandleFunc("/api/groups/messages", groupMessageHandler.GetGroupHistory)
+
+	// WebSocket route (uncomment when ready to use)
+	// mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+	// 	cookie, err := r.Cookie("session_id")
+	// 	if err != nil {
+	// 		http.Error(w, "unauthorized", http.StatusUnauthorized)
+	// 		return
+	// 	}
+	// 	session, err := sessionStore.FindByID(r.Context(), cookie.Value)
+	// 	if err != nil {
+	// 		http.Error(w, "unauthorized", http.StatusUnauthorized)
+	// 		return
+	// 	}
+	// 	userID := strconv.FormatInt(session.UserID, 10)
+	// 	wsHandler.HandleWebsocket(w, r, userID)
+	// })
 
 	addr := ":8080"
 	log.Printf("backend server listening on %s", addr)

@@ -1,14 +1,14 @@
 package handlers
 
 import (
-	"database/sql"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"social-network/backend/internal/db"
 	"social-network/backend/internal/models"
 	"time"
 
-	"github.com/google/uuid" // Assuming you use uuid for ID generation, or use crypto/rand like in auth
+	"github.com/google/uuid"
 )
 
 type GroupHandler struct {
@@ -38,14 +38,12 @@ func (h *GroupHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 1. Authenticate
-	user, err := h.getUserFromSession(r)
+	userID, err := h.getUserIDFromSession(r)
 	if err != nil {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-	// 2. Parse Body
 	var req CreateGroupRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid body", http.StatusBadRequest)
@@ -57,17 +55,15 @@ func (h *GroupHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 3. Create Group Model
 	group := &models.Group{
 		ID:          uuid.New().String(),
 		Name:        req.Name,
 		Description: req.Description,
-		CreatorID:   user.ID,
+		CreatorID:   userID,
 		CreatedAt:   time.Now(),
 		UpdatedAt:   time.Now(),
 	}
 
-	// 4. Save to DB
 	if err := h.Groups.Create(r.Context(), group); err != nil {
 		http.Error(w, "failed to create group", http.StatusInternalServerError)
 		return
@@ -98,21 +94,16 @@ func (h *GroupHandler) List(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(groups)
 }
 
-// Helper to get user from session (reusing logic from AuthHandler)
-func (h *GroupHandler) getUserFromSession(r *http.Request) (*models.User, error) {
-	cookie, err := r.Cookie("session_id") // Should match AuthConfig
+func (h *GroupHandler) getUserIDFromSession(r *http.Request) (string, error) {
+	cookie, err := r.Cookie("session_id")
 	if err != nil {
-		return nil, err
-	}
-	
-	// Assuming SessionStore has a method to get user directly or via session
-	// This is a simplified call based on your structure
-	session, err := h.Sessions.FindByID(r.Context(), cookie.Value)
-	if err != nil {
-		return nil, err
+		return "", err
 	}
 
-    // You might need to fetch the full user here if session only has UserID
-    // For now returning a dummy user struct with just ID for logic flow
-	return &models.User{ID: session.UserID}, nil
+	session, err := h.Sessions.FindByID(r.Context(), cookie.Value)
+	if err != nil {
+		return "", err
+	}
+
+	return strconv.FormatInt(session.UserID, 10), nil
 }

@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"social-network/backend/internal/db"
 )
 
@@ -18,7 +19,6 @@ func NewMessageHandler(messages *db.MessageStore, sessions *db.SessionStore) *Me
 	}
 }
 
-// GetHistory retrieves messages between current user and a specific user
 func (h *MessageHandler) GetHistory(w http.ResponseWriter, r *http.Request) {
 	if enableCORS(w, r) {
 		return
@@ -60,5 +60,5 @@ func (h *MessageHandler) getUserIDFromSession(r *http.Request) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return session.UserID, nil
+	return strconv.FormatInt(session.UserID, 10), nil
 }

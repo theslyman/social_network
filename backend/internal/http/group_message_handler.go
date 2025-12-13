@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"social-network/backend/internal/db"
 )
 
@@ -42,7 +43,6 @@ func (h *GroupMessageHandler) GetGroupHistory(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	// Security: Check if user is a member of the group before showing messages
 	isMember, err := h.GroupMembers.IsMember(r.Context(), groupID, userID)
 	if err != nil || !isMember {
 		http.Error(w, "forbidden: not a group member", http.StatusForbidden)
@@ -68,5 +68,5 @@ func (h *GroupMessageHandler) getUserIDFromSession(r *http.Request) (string, err
 	if err != nil {
 		return "", err
 	}
-	return session.UserID, nil
+	return strconv.FormatInt(session.UserID, 10), nil
 }

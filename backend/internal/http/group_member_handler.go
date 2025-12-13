@@ -3,9 +3,9 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"social-network/backend/internal/db"
 	"social-network/backend/internal/models"
-	"strings"
 )
 
 type GroupMemberHandler struct {
@@ -30,7 +30,6 @@ func (h *GroupMemberHandler) JoinGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Extract GroupID from URL or Query (assuming query for simplicity here: ?groupId=...)
 	groupID := r.URL.Query().Get("groupId")
 	if groupID == "" {
 		http.Error(w, "group id required", http.StatusBadRequest)
@@ -43,7 +42,6 @@ func (h *GroupMemberHandler) JoinGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Check if already member
 	isMember, _ := h.Members.IsMember(r.Context(), groupID, userID)
 	if isMember {
 		http.Error(w, "already a member", http.StatusConflict)
@@ -66,29 +64,29 @@ func (h *GroupMemberHandler) JoinGroup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *GroupMemberHandler) LeaveGroup(w http.ResponseWriter, r *http.Request) {
-    if enableCORS(w, r) {
+	if enableCORS(w, r) {
 		return
 	}
-    
-    if r.Method != http.MethodPost {
+
+	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-    groupID := r.URL.Query().Get("groupId")
+	groupID := r.URL.Query().Get("groupId")
 	userID, err := h.getUserIDFromSession(r)
 	if err != nil {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-    if err := h.Members.RemoveMember(r.Context(), groupID, userID); err != nil {
-        http.Error(w, "failed to leave group", http.StatusInternalServerError)
-        return
-    }
+	if err := h.Members.RemoveMember(r.Context(), groupID, userID); err != nil {
+		http.Error(w, "failed to leave group", http.StatusInternalServerError)
+		return
+	}
 
-    w.WriteHeader(http.StatusOK)
-    json.NewEncoder(w).Encode(map[string]string{"status": "left"})
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{"status": "left"})
 }
 
 func (h *GroupMemberHandler) getUserIDFromSession(r *http.Request) (string, error) {
@@ -100,5 +98,5 @@ func (h *GroupMemberHandler) getUserIDFromSession(r *http.Request) (string, erro
 	if err != nil {
 		return "", err
 	}
-	return session.UserID, nil
+	return strconv.FormatInt(session.UserID, 10), nil
 }

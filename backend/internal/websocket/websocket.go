@@ -9,7 +9,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"social-network/backend/internal/db"
-	"social-network/backend/internal/handlers"
+	"social-network/backend/internal/http"
 	"social-network/backend/internal/models"
 )
 

@@ -8,22 +8,38 @@ import (
 	dbpkg "social-network/backend/internal/db"
 )
 
-// UserResolver lets us re-use your existing session/cookie logic.
-type UserResolver func(r *http.Request) (string, error)
-
 type PostHandler struct {
-	postStore   *dbpkg.PostStore
-	resolveUser UserResolver
+	postStore    *dbpkg.PostStore
+	sessionStore *dbpkg.SessionStore
 }
 
-func NewPostHandler(postStore *dbpkg.PostStore, resolveUser UserResolver) *PostHandler {
-	return &PostHandler{postStore: postStore, resolveUser: resolveUser}
+func NewPostHandler(postStore *dbpkg.PostStore, sessionStore *dbpkg.SessionStore) *PostHandler {
+	return &PostHandler{
+		postStore:    postStore,
+		sessionStore: sessionStore,
+	}
+}
+
+// Helper function to get user ID from session
+func (h *PostHandler) getUserIDFromSession(r *http.Request) (string, error) {
+	cookie, err := r.Cookie("session_id")
+	if err != nil {
+		return "", err
+	}
+	
+	session, err := h.sessionStore.FindByID(r.Context(), cookie.Value)
+	if err != nil {
+		return "", err
+	}
+	
+	// Convert int64 to string for compatibility with post_store
+	return strconv.FormatInt(session.UserID, 10), nil
 }
 
 type createPostReq struct {
 	Content          string   `json:"content"`
 	Attachment       string   `json:"attachment"`
-	Privacy          string   `json:"privacy"` // public | followers | private
+	Privacy          string   `json:"privacy"`
 	AllowedViewerIDs []string `json:"allowed_viewer_ids,omitempty"`
 }
 
@@ -33,7 +49,7 @@ func (h *PostHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, err := h.resolveUser(r)
+	userID, err := h.getUserIDFromSession(r)
 	if err != nil || userID == "" {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
@@ -54,27 +70,25 @@ func (h *PostHandler) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 type updatePostReq struct {
-	PostID           string   `json:"post_id"` // or use query param post_id
+	PostID           string   `json:"post_id"`
 	Content          string   `json:"content"`
 	Attachment       string   `json:"attachment"`
 	Privacy          string   `json:"privacy"`
 	AllowedViewerIDs []string `json:"allowed_viewer_ids,omitempty"`
 }
 
-// /api/posts  with method PUT, post_id in query or body
 func (h *PostHandler) Update(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPut {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	userID, err := h.resolveUser(r)
+	userID, err := h.getUserIDFromSession(r)
 	if err != nil || userID == "" {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-	// get post_id from query OR body; query wins if present
 	postID := r.URL.Query().Get("post_id")
 
 	var req updatePostReq
@@ -98,14 +112,13 @@ func (h *PostHandler) Update(w http.ResponseWriter, r *http.Request) {
 	jsonResponse(w, post)
 }
 
-// /api/posts?post_id=... with method DELETE
 func (h *PostHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodDelete {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	userID, err := h.resolveUser(r)
+	userID, err := h.getUserIDFromSession(r)
 	if err != nil || userID == "" {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
@@ -124,14 +137,13 @@ func (h *PostHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// /api/feed  (GET)
 func (h *PostHandler) Feed(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	userID, err := h.resolveUser(r)
+	userID, err := h.getUserIDFromSession(r)
 	if err != nil || userID == "" {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
@@ -146,14 +158,13 @@ func (h *PostHandler) Feed(w http.ResponseWriter, r *http.Request) {
 	jsonResponse(w, posts)
 }
 
-// /api/timeline?user_id=... (GET)
 func (h *PostHandler) Timeline(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	userID, err := h.resolveUser(r)
+	userID, err := h.getUserIDFromSession(r)
 	if err != nil || userID == "" {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
@@ -175,19 +186,18 @@ func (h *PostHandler) Timeline(w http.ResponseWriter, r *http.Request) {
 }
 
 type createCommentReq struct {
-    PostID     string `json:"postId,omitempty"`
-    Content    string `json:"content"`
-    Attachment string `json:"attachment"`
+	PostID     string `json:"postId,omitempty"`
+	Content    string `json:"content"`
+	Attachment string `json:"attachment"`
 }
 
-// /api/comments?post_id=... (POST)
 func (h *PostHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	userID, err := h.resolveUser(r)
+	userID, err := h.getUserIDFromSession(r)
 	if err != nil || userID == "" {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
@@ -215,7 +225,6 @@ func (h *PostHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 	jsonResponse(w, c)
 }
 
-// /api/comments?post_id=... (GET)
 func (h *PostHandler) ListComments(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -236,8 +245,6 @@ func (h *PostHandler) ListComments(w http.ResponseWriter, r *http.Request) {
 	}
 	jsonResponse(w, cs)
 }
-
-// helpers
 
 func getLimitOffset(r *http.Request, defLimit int) (int, int) {
 	limit := defLimit
